@@ -11,7 +11,7 @@ interface ExchangeLogoProps {
 }
 
 /**
- * An exchange's logo: the bundled asset (Binance, MEXC, Bybit), else the server's `logoUrl`,
+ * An exchange's logo: the bundled asset (Binance, MEXC, Bybit, Aster), else the server's `logoUrl`,
  * else — for an exchange the frontend has no image for — the first letter of its label in a
  * box of the same size. A server logo that fails to load falls back to the letter.
  *

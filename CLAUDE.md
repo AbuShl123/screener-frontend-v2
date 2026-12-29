@@ -22,8 +22,8 @@ started: charts.
 
 ## Multi-exchange support
 
-The backend streams more than one exchange (Binance, MEXC and Bybit, each Spot + Futures where
-enabled), and the frontend handles that end to end. **Which exchanges and markets exist is decided by
+The backend streams more than one exchange (Binance, MEXC and Bybit, each Spot + Futures, and Aster,
+Futures only, where enabled), and the frontend handles that end to end. **Which exchanges and markets exist is decided by
 the backend at runtime** (`GET /api/exchanges`), so a new backend adapter appears without frontend
 code changes. Don't reintroduce Binance-only or fixed-exchange-list assumptions.
 **The plan behind it (decisions D1–D8, store shape, the masonry deviation) is
@@ -67,11 +67,11 @@ Key decisions from the plan, in short:
 - **The exchange registry is backend-driven** (supersedes plan D4's "registry = allowlist";
   [`src/features/orderbook/exchanges.ts`](src/features/orderbook/exchanges.ts)). It's a Zustand
   store resolved from, highest first: the last valid `/api/exchanges` response
-  (`exchangeMetadata.ts`), its localStorage cache, a bundled seed (Binance, MEXC, Bybit), and —
+  (`exchangeMetadata.ts`), its localStorage cache, a bundled seed (Binance, MEXC, Bybit, Aster), and —
   only as a temporary fallback — exchanges first seen in the feed (`provisional`). A malformed
   payload is rejected whole and never replaces a valid registry; a valid empty list is applied.
   Its order is the tie-break for equal prices. Bundled logos (`src/assets/exchanges/*.png`) always
-  win for those three; others use a relative `/api/` `logoUrl` or `ExchangeLogo`'s letter fallback.
+  win for those four; others use a relative `/api/` `logoUrl` or `ExchangeLogo`'s letter fallback.
   The feed accepts an unregistered exchange only if its id matches `^[A-Z0-9]{1,32}$` and the
   registry holds fewer than 32. Adding an exchange needs **no frontend change** (a bundled logo is
   optional polish). The Settings ticker pool is deliberately *not* filtered by it.
@@ -457,7 +457,7 @@ and the pool is de-duplicated by `(symbol, market)` since rules and mutes are ex
 
 1. **Auth** — ✅ built. Register/verify/login/session/logout.
 2. **Order book** — ✅ built (flagship, performance-critical). Live, continuously-updated order
-   books merged across every backend-listed exchange (Binance, MEXC, Bybit today); detects
+   books merged across every backend-listed exchange (Binance, MEXC, Bybit, Aster today); detects
    meaningful changes (new/removed significant orders) and surfaces them as notifications, with a
    sort menu, a per-exchange display filter and per-user mute/tier filtering (see Settings below),
    plus a large-trade alerts tab (`TRADE`). Spoken/TTS alerts and toasts are not yet implemented.

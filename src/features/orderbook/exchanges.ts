@@ -3,6 +3,7 @@ import { z } from 'zod';
 import binanceLogo from '@/assets/exchanges/binance.png';
 import mexcLogo from '@/assets/exchanges/mexc.png';
 import bybitLogo from '@/assets/exchanges/bybit.png';
+import asterLogo from '@/assets/exchanges/aster.png';
 import { MARKETS, type Market } from '@/features/orderbook/types';
 
 /**
@@ -13,7 +14,7 @@ import { MARKETS, type Market } from '@/features/orderbook/types';
  * Resolution, highest first:
  *   1. the last valid server response (applied by `exchangeMetadata.ts`);
  *   2. the cached copy of it (localStorage), so a reload renders the right list at once;
- *   3. the bundled SEED (Binance, MEXC, Bybit — today's order and labels) when neither exists;
+ *   3. the bundled SEED (Binance, MEXC, Bybit, Aster — today's order and labels) when neither exists;
  *   4. exchanges first seen in the WebSocket feed, appended as PROVISIONAL until metadata
  *      lists them — a temporary fallback, never the primary source.
  *
@@ -65,6 +66,7 @@ const BUNDLED_LOGOS: Readonly<Record<string, string>> = {
   BINANCE: binanceLogo,
   MEXC: mexcLogo,
   BYBIT: bybitLogo,
+  ASTER: asterLogo,
 };
 
 /** Used only when there is neither a cached nor a fresh server response. */
@@ -72,6 +74,7 @@ const SEED: readonly ExchangeEntry[] = [
   { id: 'BINANCE', label: 'Binance', logoUrl: null, markets: MARKETS, discovery: {} },
   { id: 'MEXC', label: 'MEXC', logoUrl: null, markets: MARKETS, discovery: {} },
   { id: 'BYBIT', label: 'Bybit', logoUrl: null, markets: MARKETS, discovery: {} },
+  { id: 'ASTER', label: 'Aster', logoUrl: null, markets: ['FUTURES'], discovery: {} },
 ];
 
 // ── Validation (shared by the server response and the cache) ──
