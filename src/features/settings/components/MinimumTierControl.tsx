@@ -27,10 +27,10 @@ export function MinimumTierControl() {
   return (
     <section className="flex flex-col gap-[15px]">
       <div>
-        <h3 className="mb-[5px] text-[14px] font-semibold text-text">
+        <h3 className="mb-1.5 text-[16px] font-semibold text-text">
           {t('notifications.tier.heading')}
         </h3>
-        <p className="max-w-[54ch] text-[13px] leading-[1.55] text-text-secondary">
+        <p className="max-w-[54ch] text-[14px] leading-[1.55] text-text-secondary">
           {t('notifications.tier.desc')}
         </p>
       </div>
@@ -62,7 +62,7 @@ export function MinimumTierControl() {
                 style={{ background: color, opacity: active ? 1 : 0.3 }}
               />
               <span
-                className={`font-mono text-[13px] tracking-[0.04em] ${
+                className={`font-mono text-[14px] tracking-[0.04em] ${
                   active ? 'text-text-strong' : 'text-text-dim'
                 }`}
               >
@@ -73,7 +73,7 @@ export function MinimumTierControl() {
         })}
       </div>
 
-      <p className="font-mono text-[11px] tracking-[0.04em] text-text-dim">{caption}</p>
+      <p className="font-mono text-[12px] tracking-[0.04em] text-text-dim">{caption}</p>
     </section>
   );
 }

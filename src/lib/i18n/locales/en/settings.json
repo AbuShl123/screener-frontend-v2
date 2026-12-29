@@ -13,6 +13,9 @@
       "appearance": "Appearance"
     }
   },
+  "search": {
+    "onDashboard": "On the dashboard now"
+  },
   "notifications": {
     "tier": {
       "heading": "Minimum tier",
@@ -72,42 +75,98 @@
   "rules": {
     "heading": "Per-ticker thresholds",
     "infoTitle": "What does this mean?",
-    "info": "Each tier pairs a minimum notional with a maximum distance from mid-price. A custom rule replaces the default entirely for one ticker + market — all four tiers, every time.",
+    "info": "Each tier pairs a minimum notional with a maximum distance from mid-price. A custom rule replaces the default for one ticker on one exchange and market — all four tiers, every time. BTC on Binance Futures and BTC on Bybit Futures can use different numbers.",
     "count": "{{n}} CUSTOM",
+    "venues_one": "{{count}} venue",
+    "venues_other": "{{count}} venues",
     "searchPlaceholder": "Search tickers to edit rules…",
-    "loading": "Loading tickers…",
-    "loadError": "Couldn't load tickers",
+    "loading": "Loading tickers and rules…",
+    "loadError": "Couldn't load tickers and rules.",
+    "retry": "Try again",
     "noMatch": "No tickers match “{{query}}”",
-    "editRules": "Edit rules ›",
-    "loadingDefaults": "Loading defaults…",
+    "editRules": "Edit rules",
     "custom": "CUSTOM",
+    "notListed": "Not listed",
     "yourRules": {
       "heading": "Your custom rules",
-      "desc": "Tickers overriding the defaults. Every other ticker follows the default rule.",
+      "desc": "Exchanges with the same thresholds share a row. Everything not listed here follows the default rule.",
       "empty": "No custom rules — all tickers follow the defaults"
     },
     "list": {
       "edit": "Edit",
+      "editTitle": "Edit {{names}}",
       "revert": "Revert",
-      "reverting": "Reverting…"
+      "revertTitle": "Return to the default: {{names}}",
+      "reverting": "Reverting…",
+      "allExchanges": "All exchanges",
+      "inactive": "NOT LISTED"
     },
     "editor": {
+      "aria": "{{symbol}} thresholds",
+      "changeVenue": "Editing {{venue}}. Change venue",
+      "coverage": "{{n}} of {{total}} venues custom",
+      "close": "Close editor",
+      "thresholds": "{{venue}} thresholds",
       "source": {
-        "custom": "CUSTOM RULE",
         "highLiq": "HIGH-LIQ DEFAULT",
         "default": "DEFAULT"
       },
-      "close": "Close editor",
       "col": {
         "tier": "TIER",
         "minNotional": "MIN NOTIONAL (USD)",
-        "maxDistance": "MAX DISTANCE FROM MID"
+        "maxDistance": "MAX DISTANCE"
       },
+      "minNotionalAria": "Tier {{tier}} minimum notional in USD",
+      "maxDistanceAria": "Tier {{tier}} maximum distance from mid-price in percent",
+      "replaces_one": "Replaces the custom rule on {{names}}.",
+      "replaces_other": "Replaces the custom rules on {{names}}.",
+      "replacesMany_one": "Replaces {{count}} custom rule.",
+      "replacesMany_other": "Replaces {{count}} custom rules.",
+      "keeps_one": "{{names}} keeps its saved rule.",
+      "keeps_other": "{{names}} keep their saved rule.",
+      "saved": "Saved to {{names}}.",
+      "nowDefault_one": "{{names}} now follows the default.",
+      "nowDefault_other": "{{names}} now follow the default.",
+      "unsaved": "Your changes to {{venue}} are not saved.",
+      "keepEditing": "Keep editing",
+      "discard": "Discard changes",
       "saveError": "Couldn't save — try again",
       "save": "Save custom rule",
+      "saveTo_one": "Save to {{count}} venue",
+      "saveTo_other": "Save to {{count}} venues",
       "saving": "Saving…",
       "revert": "Revert to default",
       "reverting": "Reverting…"
+    },
+    "copy": {
+      "heading": "Copy to…",
+      "hint": "Optional. Give other venues the same thresholds as {{venue}}.",
+      "all": "All other venues",
+      "exchanges_one": "{{count}} exchange",
+      "exchanges_other": "{{count}} exchanges",
+      "choose": "Choose exchanges",
+      "toAll": "Copy to all exchanges",
+      "add": "+ Add exchange",
+      "exchangeCol": "EXCHANGE",
+      "choosePlaceholder": "Choose…",
+      "chooseAria": "Choose exchange",
+      "change": "Exchange: {{exchange}}. Change",
+      "remove": "Remove {{exchange}}",
+      "cancel": "Cancel",
+      "editing": "Editing",
+      "editingTitle": "{{venue}} is the venue you are editing",
+      "notListedTitle": "{{symbol}} is not listed on {{venue}}",
+      "noMarket": {
+        "SPOT": "No spot",
+        "FUTURES": "No futures"
+      },
+      "noMarketTitle": {
+        "SPOT": "{{exchange}} has no spot market",
+        "FUTURES": "{{exchange}} has no futures market"
+      },
+      "customRule": "custom rule",
+      "defaultRule": "default rule",
+      "now": "{{venue}} now: {{range}}"
     }
   },
   "upgrade": {

@@ -1,4 +1,4 @@
-import type { TierThreshold } from './schemas';
+import type { DefaultRule, TierThreshold } from './schemas';
 
 /**
  * Form parse/format for the classification-rule editor, plus `validateTiers` — a
@@ -29,55 +29,77 @@ export function formatPercent(fraction: number): string {
   return parseFloat((fraction * 100).toFixed(4)).toString();
 }
 
-/** Strip non-numeric characters (commas, `$`, spaces) then parse. `NaN` on empty/garbage. */
+/** Round without float noise; `NaN` stays `NaN`. */
+const round = (n: number, decimals: number): number => Number(n.toFixed(decimals));
+
+/** Blank or non-numeric text is `NaN`, so a cleared field can never be saved as 0. */
+const toNumber = (s: string): number => (s === '' ? NaN : Number(s));
+
+/** USD text → number, to the cent. Spaces, `$` and thousands commas are ignored. */
 export function parseNotional(s: string): number {
-  return Number(s.replace(/[^0-9.]/g, ''));
+  return round(toNumber(s.replace(/[\s,$]/g, '')), 2);
 }
 
-/** Strip non-numerics, parse a percent, and return the fraction (`"0.5"` → `0.005`). */
+/**
+ * Percent text → fraction (`"0.5"` → `0.005`), at the 4 percent decimals `formatPercent` shows.
+ * A comma is a DECIMAL separator here (`"0,5"` is 0.5%, as Russian users type it): the value is
+ * at most 10, so it can't be a thousands separator, and dropping it would save 5% instead.
+ */
 export function parsePercent(s: string): number {
-  return Number(s.replace(/[^0-9.]/g, '')) / 100;
+  return round(toNumber(s.replace(/[\s%]/g, '').replace(',', '.')) / 100, 6);
 }
 
-/**
- * Wire tiers → editor rows, sorted **T4 → T1** (the display order; the API may return any
- * order, so we always sort). Each threshold becomes a display string.
- */
-export function toEditorRows(tiers: TierThreshold[]): EditorRow[] {
-  return [...tiers]
-    .sort((a, b) => b.tier - a.tier)
-    .map((t) => ({
-      tier: t.tier,
-      minNotional: formatNotional(t.minNotional),
-      maxDistancePct: formatPercent(t.maxDistance),
-    }));
+/** Tiers in display order, **T4 → T1** (the API may return any order). */
+export const sortTiers = (tiers: readonly TierThreshold[]): TierThreshold[] =>
+  [...tiers].sort((a, b) => b.tier - a.tier);
+
+/** Wire tiers → editor rows, T4 → T1. Each threshold becomes a display string. */
+export function toEditorRows(tiers: readonly TierThreshold[]): EditorRow[] {
+  return sortTiers(tiers).map((t) => ({
+    tier: t.tier,
+    minNotional: formatNotional(t.minNotional),
+    maxDistancePct: formatPercent(t.maxDistance),
+  }));
 }
 
-export type ValidateResult =
-  | { ok: true; tiers: TierThreshold[] }
-  | { ok: false; errorKey: string };
+/** Editor rows → wire tiers. Unparseable fields are `NaN`; check with `validateTiers` before saving. */
+export function parseEditorRows(rows: readonly EditorRow[]): TierThreshold[] {
+  return rows.map((r) => ({
+    tier: r.tier,
+    minNotional: parseNotional(r.minNotional),
+    maxDistance: parsePercent(r.maxDistancePct),
+  }));
+}
+
+export const isMinNotionalValid = (n: number): boolean => Number.isFinite(n) && n >= 0;
+export const isMaxDistanceValid = (d: number): boolean => d > 0 && d <= 0.1;
 
 /**
- * Parse the four editor rows into wire tiers, enforcing the backend's per-tier rules with
- * matching messages. Structural guarantees (exactly four distinct tiers 1–4, valid market,
- * tracked symbol, ≤200 targets) are ensured by the UI and need no runtime guard here.
+ * The backend's per-tier rules. Structural guarantees (exactly four distinct tiers 1–4, valid
+ * market, tracked symbol, ≤200 targets) are ensured by the UI and need no runtime guard here.
  *
- * i18n (§6.3): validation copy is our own, so `errorKey` is a stable `validation:` KEY
- * resolved with `useValidationError()` where the editor renders it — never English here.
+ * Returns `null` when valid, else a stable `validation:` KEY (i18n §6.3) resolved with
+ * `useValidationError()` where the editor renders it — never English here.
  */
-export function validateTiers(rows: EditorRow[]): ValidateResult {
-  const tiers: TierThreshold[] = [];
-  for (const row of rows) {
-    const minNotional = parseNotional(row.minNotional);
-    const maxDistance = parsePercent(row.maxDistancePct);
-
-    if (!Number.isFinite(minNotional) || minNotional < 0) {
-      return { ok: false, errorKey: 'validation:rule.minNotional' };
-    }
-    if (!Number.isFinite(maxDistance) || maxDistance <= 0 || maxDistance > 0.1) {
-      return { ok: false, errorKey: 'validation:rule.maxDistance' };
-    }
-    tiers.push({ tier: row.tier, minNotional, maxDistance });
-  }
-  return { ok: true, tiers };
+export function validateTiers(tiers: readonly TierThreshold[]): string | null {
+  if (!tiers.every((t) => isMinNotionalValid(t.minNotional))) return 'validation:rule.minNotional';
+  if (!tiers.every((t) => isMaxDistanceValid(t.maxDistance))) return 'validation:rule.maxDistance';
+  return null;
 }
+
+/**
+ * Identity of a set of thresholds: two rules are "the same" when all eight numbers match at the
+ * precision the editor works in, so a loaded rule always equals its own editor text.
+ */
+export function tiersSignature(tiers: readonly TierThreshold[]): string {
+  return sortTiers(tiers)
+    .map((t) => `${t.tier}:${round(t.minNotional, 2)}@${formatPercent(t.maxDistance)}`)
+    .join('|');
+}
+
+export const isHighLiquidity = (def: DefaultRule, symbol: string): boolean =>
+  def.highLiquiditySymbols.includes(symbol);
+
+/** The default thresholds a symbol follows without a custom rule (the same on every exchange). */
+export const defaultTiersFor = (def: DefaultRule, symbol: string): TierThreshold[] =>
+  isHighLiquidity(def, symbol) ? def.highLiquidityTiers : def.normalTiers;

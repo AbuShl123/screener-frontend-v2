@@ -2,17 +2,17 @@ import { bookKey, type Market } from '@/features/orderbook/types';
 import type { Instrument } from './schemas';
 
 /**
- * The searchable book universe derived from `GET /api/tickers`: one entry per tracked
+ * The Muted-tickers picker's pool, derived from `GET /api/tickers`: one entry per tracked
  * `(symbol, market)` pair. The server returns one row per `(venue, symbol)` instrument, so a
- * pair traded on several exchanges arrives once per exchange; rules and mutes are
- * exchange-independent, so the pool de-duplicates by `(symbol, market)`. It is deliberately
- * NOT filtered by the dashboard's exchange registry: a pair tracked only on a not-yet-supported
- * exchange is still a valid rule/mute target. Shared by the Muted-tickers picker and the
- * Classification-rules search so both offer exactly the same pairs from one definition. Books
- * are keyed with `bookKey` (`SYMBOL:MARKET`) app-wide.
+ * pair traded on several exchanges arrives once per exchange; mutes are exchange-independent,
+ * so the pool de-duplicates by `(symbol, market)`. It is deliberately NOT filtered by the
+ * dashboard's exchange registry: a pair tracked only on a not-yet-supported exchange is still
+ * a valid mute target. Books are keyed with `bookKey` (`SYMBOL:MARKET`) app-wide.
+ *
+ * Classification rules are per exchange and use `ruleVenues.ts` instead.
  */
 
-/** One selectable `(symbol, market)` book in a settings picker. */
+/** One selectable `(symbol, market)` book in the picker. */
 export interface PoolEntry {
   key: string; // bookKey(symbol, market)
   symbol: string; // normalized BASEQUOTE symbol
@@ -41,7 +41,7 @@ export function buildTickerPool(instruments: Instrument[] | undefined): PoolEntr
     if (!byKey.has(key)) byKey.set(key, { key, symbol, market: parsed.market });
   }
   // The server sorts by venue, then symbol. Re-sort by symbol (FUTURES before SPOT) so the
-  // pickers' top-8 search results read alphabetically, as they did before multi-exchange.
+  // picker's top-8 search results read alphabetically, as they did before multi-exchange.
   return [...byKey.values()].sort(
     (a, b) =>
       (a.symbol < b.symbol ? -1 : a.symbol > b.symbol ? 1 : 0) ||

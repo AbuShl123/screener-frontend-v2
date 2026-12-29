@@ -15,7 +15,7 @@
     "required": "Password is required"
   },
   "rule": {
-    "minNotional": "minNotional must be ≥ 0",
-    "maxDistance": "maxDistance must be in (0, 0.1]"
+    "minNotional": "Every tier needs a minimum notional in USD.",
+    "maxDistance": "Max distance must be above 0% and at most 10%."
   }
 }

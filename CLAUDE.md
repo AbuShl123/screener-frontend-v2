@@ -44,9 +44,9 @@ Each file there **supersedes** the same-named doc in `.claude/docs/`, **except t
 - [`changes/ticker-list-api.md`](.claude/docs/changes/ticker-list-api.md): `GET /api/tickers`
   returns `{ total, byVenue, instruments: [{ id, venue, symbol }] }`. `venue` is `EXCHANGE_MARKET`
   (split on the **last** underscore); `id` is debug-only and must never be keyed on or stored.
-- [`changes/classification-rule-api.md`](.claude/docs/changes/classification-rule-api.md): no API
-  change. Rules stay **exchange-independent** (`(symbol, market)`), so the rule picker
-  de-duplicates the ticker pool by `(symbol, market)`.
+- [`classification-rule-api.md`](.claude/docs/classification-rule-api.md) (the top-level one, **not**
+  `changes/`): a rule targets one `(exchange, market, symbol)` book. There is no "all exchanges"
+  rule; one `PUT` can carry many targets, and one untracked target rejects the whole request.
 - [`changes/exchange-metadata-api.md`](.claude/docs/changes/exchange-metadata-api.md) (new
   endpoint): `GET /api/exchanges` returns `{ exchanges: [{ id, label, logoUrl, markets: [{ market,
   instrumentCount, status: { discovery } }] }] }`, enabled venues only, in display order.
@@ -128,7 +128,10 @@ Tailwind CSS **v4** (via the `@tailwindcss/vite` plugin), configured entirely in
 block of CSS custom properties. **Use the semantic token classes, not raw hex/Tailwind palette
 colors** — e.g. `bg-surface`, `text-text-secondary`, `border-border-subtle`, `text-accent`,
 `text-bid`, `text-danger`. Fonts are `font-sans` (IBM Plex Sans) and `font-mono` (IBM Plex Mono);
-the order book / numeric data uses mono. It's a dark theme; there is no light mode. Styling is
+the order book / numeric data uses mono. It's a dark theme; there is no light mode.
+The Settings modal re-scopes the same tokens to a lighter slate palette (`.settings-modal` in
+`index.css`), so its components keep using the plain token classes, with `bg-raised` for cards and
+`bg-popover` for floating menus. Styling is
 Tailwind utility classes inline in JSX — no CSS modules, no styled-components.
 
 ## Architecture
@@ -418,19 +421,23 @@ Flow/UX rationale and the negative-path table (cancelled payment, lost tab, retr
 Two independent concerns share this module, surfaced in two places with the same components:
 `SettingsModal` (opened from the dashboard header; below `md` its nav rail becomes a tab strip
 above the content) and the routed `pages/SettingsPage.tsx` (`/account/settings`, inside
-`AccountLayout`, which remaps two color tokens for its card depth). The mute lists switch
-row layout per list width with a CSS container query (`@container` / `@xs`), so all rows of a
-list change together:
+`AccountLayout`, which remaps a few color tokens for its card depth):
 
-- **Classification rules** (`ClassificationRules.tsx`, `RuleEditor.tsx`, `CustomRulesList.tsx`,
-  `rulesValidation.ts`) — per-`(symbol, market)` CRUD over the tier thresholds that decide which
-  order book levels get highlighted. Server-backed via `api.ts` (`GET /api/rules/default`,
-  `GET/PUT/DELETE /api/rules`), read/written through `queries.ts` (TanStack Query) — a conventional
-  CRUD screen, not the real-time pattern. `rulesValidation.ts` mirrors the backend's per-tier checks
-  client-side so bad input gets instant feedback instead of a round-tripped `400`. Requires an
-  active subscription (a JSON-body 403 gate, distinct from the empty-body auth 403 — see
-  `UpgradeNote.tsx`). Domain model and thresholds:
-  [`.claude/docs/classification-rule-api.md`](.claude/docs/classification-rule-api.md).
+- **Classification rules** — per-`(exchange, market, symbol)` CRUD over the tier thresholds that
+  decide which order book levels get highlighted; an exchange + market pair is a **venue**
+  (`ruleVenues.ts`). `ClassificationRules.tsx` owns the editor state (pure logic in
+  `ruleEditorState.ts`) and all writes; `RuleEditor.tsx` edits ONE venue, `RuleCopyPanel.tsx`
+  ("Copy to…") picks other venues that get the same numbers on save, and `CustomRulesList.tsx`
+  groups a ticker's venues with identical thresholds (`tiersSignature`) into one row. Saving
+  values equal to the default sends a `DELETE` instead of storing a copy. Which venues a ticker has
+  comes from `GET /api/tickers` only (the registry gives order, labels and "no such market"); a
+  rule on a delisted venue stays listed but can only be reverted. Server-backed via `api.ts`
+  (`GET /api/rules/default`, `GET/PUT/DELETE /api/rules`), read/written through `queries.ts`
+  (`useWriteRules`: `tiers: null` = delete) — a conventional CRUD screen, not the real-time
+  pattern. `rulesValidation.ts` mirrors the backend's per-tier checks client-side so bad input gets
+  instant feedback instead of a round-tripped `400`. Requires an active subscription (a JSON-body
+  403 gate, distinct from the empty-body auth 403 — see `UpgradeNote.tsx`). Domain model and
+  thresholds: [`.claude/docs/classification-rule-api.md`](.claude/docs/classification-rule-api.md).
 - **Notification preferences** (`NotificationsSettings.tsx`, `MinimumTierControl.tsx`,
   `MutedTickers.tsx`, `MutedVenues.tsx`, `notificationSettingsStore.ts`) — minimum tier + muted book
   keys + **per-alert-type** muted venues (`venueKey(exchange, market)` = the backend's
@@ -449,9 +456,10 @@ list change together:
   to filter which notifications get raised — same outside-React shape as `session.ts` and
   `orderbookStore.ts`.
 
-Both pickers (muted tickers, rule search) draw from one pool, `tickerPool.ts`, built from
-`GET /api/tickers` (`schemas.ts`): `parseVenue()` splits each instrument's `EXCHANGE_MARKET` venue,
-and the pool is de-duplicated by `(symbol, market)` since rules and mutes are exchange-independent.
+Both pickers draw on `GET /api/tickers` (`schemas.ts`), whose `EXCHANGE_MARKET` venues are split by
+`parseVenue()`. The muted-tickers pool (`tickerPool.ts`) is de-duplicated by `(symbol, market)`,
+since mutes are exchange-independent; the rule search (`buildVenueIndex` in `ruleVenues.ts`) has
+one entry per symbol with the venues that list it.
 
 ## Features (high-level landscape)
 

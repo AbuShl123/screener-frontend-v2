@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession, withAuth } from '@/features/auth';
+import { ApiError } from '@/lib/api';
 import * as api from './api';
-import type { RuleTarget, TierThreshold } from './schemas';
+import { ruleKey, type CustomRule, type RuleTarget, type TierThreshold } from './schemas';
 
 /**
  * React Query ownership of the active-ticker list (REST / server state → TanStack
@@ -71,23 +72,39 @@ export function useCustomRules(enabled: boolean) {
   });
 }
 
-/** `PUT /api/rules` for a single `(symbol, market)` — invalidates the custom list on success. */
-export function useSaveRule() {
+/**
+ * Write one set of thresholds to one or more books, in a single all-or-nothing request:
+ * `tiers` set → `PUT` (create/replace), `tiers: null` → `DELETE` (back to the default rule).
+ *
+ * On success the cached list is updated directly — the server accepted exactly these targets —
+ * so the UI never shows the old rule while the confirming refetch runs. A `400` can mean our
+ * ticker list is stale ("X is not tracked on Y"), so it also refreshes that list.
+ */
+export function useWriteRules() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (v: { target: RuleTarget; tiers: TierThreshold[] }) =>
+    mutationFn: ({ targets, tiers }: { targets: RuleTarget[]; tiers: TierThreshold[] | null }) =>
       withAuth((t) =>
-        api.putRules(t, { assignments: [{ rule: { tiers: v.tiers }, targets: [v.target] }] }),
+        tiers
+          ? api.putRules(t, { assignments: [{ rule: { tiers }, targets }] })
+          : api.deleteRules(t, { targets }),
       ),
-    onSuccess: () => qc.invalidateQueries({ queryKey: rulesKeys.custom }),
-  });
-}
-
-/** `DELETE /api/rules` for a single `(symbol, market)` — invalidates the custom list on success. */
-export function useDeleteRule() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (target: RuleTarget) => withAuth((t) => api.deleteRules(t, { targets: [target] })),
-    onSuccess: () => qc.invalidateQueries({ queryKey: rulesKeys.custom }),
+    onSuccess: (_data, { targets, tiers }) => {
+      const written = new Set(targets.map(ruleKey));
+      qc.setQueryData<CustomRule[]>(
+        rulesKeys.custom,
+        (old) =>
+          old && [
+            ...old.filter((r) => !written.has(ruleKey(r))),
+            ...(tiers ? targets.map((target) => ({ ...target, tiers })) : []),
+          ],
+      );
+      void qc.invalidateQueries({ queryKey: rulesKeys.custom });
+    },
+    onError: (err) => {
+      if (err instanceof ApiError && err.status === 400) {
+        void qc.invalidateQueries({ queryKey: settingsKeys.tickers });
+      }
+    },
   });
 }

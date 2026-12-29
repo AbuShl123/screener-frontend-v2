@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { marketBadge } from '@/features/orderbook/format';
 import { useExchangeRegistry, type Exchange } from '@/features/orderbook/exchanges';
 import { useExchangeMetadata } from '@/features/orderbook/exchangeMetadata';
 import { ExchangeLogo } from '@/features/orderbook/components/ExchangeLogo';
 import { DepthIcon, TradeIcon } from '@/features/orderbook/components/alertIcons';
 import { useNotificationSettingsStore, type VenueMuteKind } from '../notificationSettingsStore';
 import { buildVenueOptions, type VenueOption } from '../venueOptions';
+import { MarketTag } from './ruleBits';
 
 /** The alert feeds, in display order (the notification panel's tab order). */
 const KINDS: readonly VenueMuteKind[] = ['depth', 'trades'];
@@ -62,20 +62,20 @@ export function MutedVenues() {
       {/* Wraps the count under the description only when they don't fit side by side. */}
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <div>
-          <h3 className="mb-[5px] text-[14px] font-semibold text-text">
+          <h3 className="mb-1.5 text-[16px] font-semibold text-text">
             {t('notifications.venues.heading')}
           </h3>
-          <p className="max-w-[58ch] text-[13px] leading-[1.55] text-text-secondary">
+          <p className="max-w-[58ch] text-[14px] leading-[1.55] text-text-secondary">
             {t('notifications.venues.desc')}
           </p>
         </div>
-        <span className="shrink-0 font-mono text-[10px] tracking-[0.1em] whitespace-nowrap text-text-muted">
+        <span className="shrink-0 font-mono text-[11px] tracking-[0.1em] whitespace-nowrap text-text-muted">
           {t('notifications.venues.count', { n: mutedCount })}
         </span>
       </div>
 
       {/* Legend: the same glyphs as the notification panel tabs. */}
-      <div className="flex flex-wrap items-center gap-x-[18px] gap-y-1.5 font-mono text-[10px] tracking-[0.08em] text-text-muted uppercase">
+      <div className="flex flex-wrap items-center gap-x-[18px] gap-y-1.5 font-mono text-[11px] tracking-[0.08em] text-text-muted uppercase">
         {KINDS.map((kind) => (
           <span key={kind} className="inline-flex items-center gap-1.5">
             <FeedIcon kind={kind} size={12} />
@@ -119,12 +119,12 @@ function ExchangeCard({ exchange, venues, mutedSets }: ExchangeCardProps) {
       : allMuted
         ? t('notifications.venues.status.allMuted')
         : t('notifications.venues.status.some', { n: mutedN, total });
-  const statusColor = mutedN === 0 ? 'text-text-muted' : allMuted ? 'text-danger' : 'text-warning';
+  const statusColor = mutedN === 0 ? 'text-text-muted' : allMuted ? 'text-danger-text' : 'text-warning-text';
 
   return (
     <div
-      className={`overflow-hidden rounded-[10px] border border-border-subtle transition-colors ${
-        allMuted ? 'bg-transparent' : 'bg-input'
+      className={`overflow-hidden rounded-[10px] border border-border transition-colors ${
+        allMuted ? 'bg-transparent' : 'bg-raised'
       }`}
     >
       {/* Header: logo + name + status, and the exchange-wide switch */}
@@ -140,7 +140,7 @@ function ExchangeCard({ exchange, venues, mutedSets }: ExchangeCardProps) {
           >
             {label}
           </span>
-          <span className={`font-mono text-[10px] leading-none tracking-[0.1em] ${statusColor}`}>
+          <span className={`font-mono text-[11px] leading-none tracking-[0.1em] ${statusColor}`}>
             {status}
           </span>
         </div>
@@ -174,7 +174,6 @@ function ExchangeCard({ exchange, venues, mutedSets }: ExchangeCardProps) {
       {/* One row per market: badge + a toggle per alert feed */}
       <div className="flex flex-col gap-2.5 px-4 pt-3.5 pb-4">
         {venues.map((o) => {
-          const badge = marketBadge(o.market);
           const name = t('notifications.venues.name', {
             exchange: o.label,
             market: t(`notifications.venues.market.${o.market}`),
@@ -182,11 +181,7 @@ function ExchangeCard({ exchange, venues, mutedSets }: ExchangeCardProps) {
           return (
             <div key={o.key} className="flex items-center gap-2">
               <span className="w-[50px] flex-none">
-                <span
-                  className={`rounded border px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] ${badge.className}`}
-                >
-                  {badge.label}
-                </span>
+                <MarketTag market={o.market} />
               </span>
               {KINDS.map((kind) => {
                 const on = !mutedSets[kind].has(o.key);

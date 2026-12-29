@@ -19,14 +19,14 @@ export function UpgradeNote({ className = '' }: { className?: string }) {
   return (
     <div
       className={`flex flex-wrap items-center justify-between gap-2 rounded-[10px] border
-                  border-border-subtle bg-input px-[13px] py-3 ${className}`}
+                  border-border-subtle bg-raised px-[13px] py-3 ${className}`}
     >
-      <span className="font-mono text-[12px] tracking-[0.03em] text-text-secondary">
+      <span className="font-mono text-[13px] tracking-[0.03em] text-text-secondary">
         {t('upgrade.required')}
       </span>
       <Link
         to="/billing/plans"
-        className="shrink-0 rounded-lg border border-accent/45 px-3.5 py-1.5 text-[12px] text-accent
+        className="shrink-0 rounded-lg border border-accent/45 px-3.5 py-1.5 text-[13px] text-accent
                    transition-colors hover:bg-accent/10"
       >
         {t('upgrade.cta')}

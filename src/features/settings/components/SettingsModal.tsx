@@ -64,8 +64,7 @@ export const SettingsModal = memo(function SettingsModal({
     <div
       onClick={onClose}
       className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-8
-                 [background:color-mix(in_oklab,var(--color-bg)_72%,transparent)]
-                 [backdrop-filter:blur(3px)]
+                 bg-[rgba(1,2,4,0.76)]
                  [transition:opacity_160ms_ease,visibility_160ms_ease]"
       style={{
         opacity: open ? 1 : 0,
@@ -77,19 +76,21 @@ export const SettingsModal = memo(function SettingsModal({
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label={t('modal.title')}
-        className="flex h-[min(88vh,660px)] w-full max-w-[1040px] flex-col overflow-hidden
-                   rounded-[14px] border border-border bg-surface shadow-[var(--shadow-card)]
+        // `settings-modal` (index.css) re-scopes the color tokens to the lighter slate palette.
+        className="settings-modal flex h-[min(90vh,800px)] w-full max-w-[1200px] flex-col overflow-hidden
+                   rounded-[14px] border border-white/26 bg-surface text-text shadow-[var(--shadow-card)]
                    [transition:transform_180ms_cubic-bezier(0.22,0.61,0.36,1)]"
         style={{ transform: open ? 'scale(1)' : 'scale(0.985)' }}
       >
         {/* Header */}
-        <div className="flex flex-none items-center justify-between gap-3 border-b border-border px-5 py-[17px]">
-          <span className="text-[16px] font-semibold text-text">{t('modal.title')}</span>
+        <div className="flex flex-none items-center justify-between gap-3 border-b border-border
+                        bg-raised py-[18px] pr-5 pl-5 sm:pl-6">
+          <span className="text-[18px] font-semibold tracking-[-0.01em] text-text">{t('modal.title')}</span>
           <button
             type="button"
             onClick={onClose}
             title={t('modal.close')}
-            className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border
+            className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg border
                        border-border-input text-[16px] leading-none text-text-secondary transition-colors
                        hover:bg-white/5 hover:text-text-strong"
           >
@@ -98,13 +99,13 @@ export const SettingsModal = memo(function SettingsModal({
         </div>
 
         {/* Body: nav rail + content. From `md` up: the original side-by-side layout with a
-            260px rail. Below `md` the rail would leave the content column too narrow, so it
+            248px rail. Below `md` the rail would leave the content column too narrow, so it
             becomes a horizontal tab strip above the content (scrollable if it doesn't fit). */}
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
           {/* Nav rail */}
           <nav className="flex flex-none gap-[3px] overflow-x-auto border-b border-border-subtle
                           bg-surface-marketing px-3 py-2
-                          md:w-[260px] md:flex-col md:overflow-visible md:border-r md:border-b-0 md:py-4">
+                          md:w-[248px] md:flex-col md:overflow-visible md:border-r md:border-b-0 md:px-3.5 md:py-[18px]">
             {NAV.map((item) => {
               const active = tab === item.id;
               return (
@@ -112,13 +113,13 @@ export const SettingsModal = memo(function SettingsModal({
                   key={item.id}
                   type="button"
                   onClick={item.disabled ? undefined : () => setTab(item.id)}
-                  className={`flex shrink-0 items-center justify-between gap-2 rounded-lg px-[11px]
-                              py-[9px] text-left text-[13px] whitespace-nowrap transition-colors
+                  className={`flex shrink-0 items-center justify-between gap-2 rounded-lg px-3
+                              py-[11px] text-left text-[14px] whitespace-nowrap transition-colors
                               md:w-full md:shrink md:whitespace-normal ${
                                 item.disabled
                                   ? 'cursor-default text-text-dim'
                                   : active
-                                    ? 'bg-accent/[0.13] text-text'
+                                    ? 'bg-accent/20 text-text'
                                     : 'text-text-secondary hover:bg-white/[0.04] hover:text-text'
                               }`}
                 >
@@ -131,7 +132,7 @@ export const SettingsModal = memo(function SettingsModal({
                     {t(item.labelKey)}
                   </span>
                   {item.disabled && (
-                    <span className="rounded border border-border-input px-1 py-px font-mono text-[8px] tracking-[0.12em] text-text-dim">
+                    <span className="rounded border border-border-input px-1 py-px font-mono text-[10px] tracking-[0.12em] text-text-dim">
                       {t('modal.soon')}
                     </span>
                   )}
@@ -141,7 +142,7 @@ export const SettingsModal = memo(function SettingsModal({
           </nav>
 
           {/* Content */}
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-[30px] scrollbar-slim sm:px-[26px] sm:pt-6">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-9 scrollbar-slim sm:px-8 sm:pt-7">
             {tab === 'notifications' && <NotificationsSettings open={open} />}
             {tab === 'rules' && <ClassificationRules open={open} />}
           </div>
