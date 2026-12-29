@@ -1,10 +1,17 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { dashboardBookKeys } from '@/features/orderbook/dashboardSnapshot';
 import { fmtSymbol, marketBadge } from '@/features/orderbook/format';
-import { type Market } from '@/features/orderbook/types';
+import { type BookKey, type Market } from '@/features/orderbook/types';
 import { useNotificationSettingsStore } from '../notificationSettingsStore';
 import { useTickers } from '../queries';
-import { buildTickerPool } from '../tickerPool';
+import { buildTickerPool, type PoolEntry } from '../tickerPool';
+import { TickerSearch } from './TickerSearch';
+
+const toEntry = (key: BookKey): PoolEntry => {
+  const [symbol, market] = key.split(':') as [string, Market];
+  return { key, symbol, market };
+};
 
 /**
  * The Muted-tickers block (design template Settings → Notifications): search → results →
@@ -23,6 +30,8 @@ export function MutedTickers({ open }: { open: boolean }) {
 
   const tickersQuery = useTickers(open);
   const [query, setQuery] = useState('');
+  // Books on the dashboard when the search was opened; listed while the query is empty.
+  const [suggested, setSuggested] = useState<BookKey[]>([]);
 
   // Ticker pool: one entry per tracked (symbol, market) pair, de-duplicated across exchanges.
   const pool = useMemo(() => buildTickerPool(tickersQuery.data?.instruments), [tickersQuery.data]);
@@ -31,7 +40,7 @@ export function MutedTickers({ open }: { open: boolean }) {
   const mutedSet = useMemo(() => new Set(muted), [muted]);
   const results = trimmed
     ? pool.filter((e) => e.symbol.includes(trimmed) && !mutedSet.has(e.key)).slice(0, 8)
-    : [];
+    : suggested.filter((key) => !mutedSet.has(key)).map(toEntry);
 
   return (
     <section className="flex flex-col gap-[15px]">
@@ -50,50 +59,19 @@ export function MutedTickers({ open }: { open: boolean }) {
         </span>
       </div>
 
-      {/* Search */}
-      <div className="relative flex items-center">
-        <svg
-          width="15"
-          height="15"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="pointer-events-none absolute left-3 text-text-dim"
-        >
-          <circle cx="11" cy="11" r="8" />
-          <path d="m21 21-4.3-4.3" />
-        </svg>
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('notifications.muted.searchPlaceholder')}
-          className="box-border w-full rounded-lg border border-border-input bg-input py-[11px]
-                     pr-3 pl-9 font-mono text-[12px] tracking-[0.02em] text-text outline-none
-                     focus:border-accent"
-        />
-      </div>
-
-      {/* Loading / error hints — the input stays usable; results appear when data lands. */}
-      {tickersQuery.isLoading && (
-        <p className="font-mono text-[11px] tracking-[0.03em] text-text-dim">
-          {t('notifications.muted.loading')}
-        </p>
-      )}
-      {tickersQuery.isError && (
-        <p className="font-mono text-[11px] tracking-[0.03em] text-danger">
-          {t('notifications.muted.loadError')}
-        </p>
-      )}
-
-      {/* Search results */}
-      {trimmed && (
-        // `@container`: rows switch layout together, by the list's width.
-        <div className="@container overflow-hidden rounded-[10px] border border-border-subtle bg-input">
-          {results.length > 0 ? (
+      {/* Search; the results float over the content below. They stay open after a mute, so
+          several tickers can be muted in a row. `@container`: rows switch layout together, by
+          the list's width. */}
+      <TickerSearch
+        query={query}
+        onQueryChange={setQuery}
+        onOpen={() => setSuggested(dashboardBookKeys())}
+        placeholder={t('notifications.muted.searchPlaceholder')}
+        heading={trimmed ? undefined : t('search.onDashboard')}
+        resultsClassName="@container"
+      >
+        {(trimmed || results.length > 0) &&
+          (results.length > 0 ? (
             results.map((e) => {
               const badge = marketBadge(e.market);
               return (
@@ -127,15 +105,26 @@ export function MutedTickers({ open }: { open: boolean }) {
             <div className="px-[13px] py-5 text-center font-mono text-[12px] tracking-[0.03em] text-text-dim">
               {t('notifications.muted.noMatch', { query: query.trim() })}
             </div>
-          )}
-        </div>
+          ))}
+      </TickerSearch>
+
+      {/* Loading / error hints — the input stays usable; results appear when data lands. */}
+      {tickersQuery.isLoading && (
+        <p className="font-mono text-[11px] tracking-[0.03em] text-text-dim">
+          {t('notifications.muted.loading')}
+        </p>
+      )}
+      {tickersQuery.isError && (
+        <p className="font-mono text-[11px] tracking-[0.03em] text-danger">
+          {t('notifications.muted.loadError')}
+        </p>
       )}
 
       {/* Muted list */}
       {muted.length > 0 ? (
         <div className="flex flex-wrap gap-2">
           {muted.map((key) => {
-            const [symbol, market] = key.split(':') as [string, Market];
+            const { symbol, market } = toEntry(key);
             const badge = marketBadge(market);
             return (
               <span

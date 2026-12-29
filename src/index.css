@@ -18,6 +18,9 @@
   --color-bid: #3edc97;
   --color-danger: #f26d6d;
   --color-warning: #f5b84d;
+  /* Lighter tints for small danger/warning TEXT (design tokens of the same names). */
+  --color-danger-text: #f0a2a2;
+  --color-warning-text: #f2d49b;
 
   --font-sans: 'IBM Plex Sans', sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;

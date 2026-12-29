@@ -1,203 +1,384 @@
-import { useState } from 'react';
+import { useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ParseKeys } from 'i18next';
-import { fmtSymbol, marketBadge } from '@/features/orderbook/format';
+import { fmtSymbol } from '@/features/orderbook/format';
 import { TIER_COLORS } from '@/features/orderbook/tiers';
 import { ApiError } from '@/lib/api';
 import { useValidationError } from '@/lib/i18n';
-import { useDeleteRule, useSaveRule } from '../queries';
-import type { RuleTarget, TierThreshold } from '../schemas';
-import { toEditorRows, validateTiers, type EditorRow } from '../rulesValidation';
+import { otherVenues, selectedCopies, type EditorState } from '../ruleEditorState';
+import type { Venue } from '../ruleVenues';
+import {
+  isMaxDistanceValid,
+  isMinNotionalValid,
+  parseEditorRows,
+  tiersSignature,
+  validateTiers,
+  type EditorRow,
+} from '../rulesValidation';
+import type { TierThreshold } from '../schemas';
+import { ruleSummary } from './CustomRulesList';
+import { RuleCopyPanel } from './RuleCopyPanel';
+import {
+  AccentTag,
+  Dropdown,
+  DropdownOption,
+  ExchangeName,
+  MarketTag,
+  NeutralTag,
+  useVenueText,
+} from './ruleBits';
 import { UpgradeNote, isSubscriptionError } from './UpgradeNote';
 
 /**
- * Inline 4-tier threshold editor (design template "Dashboard Page — Final", Settings →
- * Classification rules). Ported 1:1 from the template's editor markup — a header
- * (symbol + market badge + source badge + close ×), a TIER | MIN NOTIONAL | MAX DISTANCE
- * grid of four rows ordered T4→T1, and a Save / Revert footer.
+ * Inline classification-rule editor (design "Dashboard Page Template - Final", Settings →
+ * Classification rules). The header dropdown picks the ONE venue being edited, the left panel
+ * holds its four tiers (T4→T1), the right one (`RuleCopyPanel`) the venues that get the same
+ * numbers, and the footer says what saving will do.
  *
- * Conventional local React state (`rows`) seeded once from `initialTiers` — the parent
- * remounts this via `key={bookKey(target)}` so switching tickers gets a fresh buffer.
- * Save runs `validateTiers` (the backend-mirroring client check) before the `PUT`, so
- * bad input never reaches the network. The two distinct `403`s are handled per plan §7:
- * the subscription gate shows an inline Upgrade CTA; a validation `400` shows its
- * (user-safe) backend message verbatim.
+ * State and mutations live in the parent (`ClassificationRules`), because the custom-rules list
+ * below the editor opens, reverts and guards the same state.
  */
 
-type Source = 'CUSTOM' | 'HIGH_LIQ' | 'DEFAULT';
-
-const SOURCE_KEY: Record<Source, ParseKeys<'settings'>> = {
-  CUSTOM: 'rules.editor.source.custom',
-  HIGH_LIQ: 'rules.editor.source.highLiq',
-  DEFAULT: 'rules.editor.source.default',
-};
-
 interface RuleEditorProps {
-  target: RuleTarget;
-  source: Source;
-  initialTiers: TierThreshold[];
-  isCustom: boolean;
+  ref: Ref<HTMLElement>;
+  state: EditorState;
+  /** Venues that list this ticker. */
+  listed: readonly Venue[];
+  highLiquidity: boolean;
+  isCustom: (v: Venue) => boolean;
+  /** The thresholds a venue has now: its custom rule, else the default. */
+  tiersFor: (v: Venue) => TierThreshold[];
+  /** A write is in flight (from the editor or the list). */
+  busy: boolean;
+  saving: boolean;
+  reverting: boolean;
+  error: unknown;
+  onChange: (patch: Partial<Pick<EditorState, 'rows' | 'copyRows' | 'copyAll'>>) => void;
+  onSwitchVenue: (v: Venue) => void;
   onClose: () => void;
+  onSave: (tiers: TierThreshold[], targets: Venue[]) => void;
+  onRevert: () => void;
+  onKeepEditing: () => void;
+  onDiscard: () => void;
 }
 
-export function RuleEditor({ target, source, initialTiers, isCustom, onClose }: RuleEditorProps) {
+const TIER_GRID = 'grid grid-cols-[40px_minmax(0,1fr)_minmax(0,0.7fr)] gap-2.5';
+const SECONDARY_BUTTON =
+  'cursor-pointer rounded-lg border px-4 py-2 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+const INPUT =
+  'box-border w-full rounded-lg border bg-bg py-[9px] font-mono text-[12px] tracking-[0.02em] text-text-strong outline-none focus:border-accent';
+
+export function RuleEditor({
+  ref,
+  state,
+  listed,
+  highLiquidity,
+  isCustom,
+  tiersFor,
+  busy,
+  saving,
+  reverting,
+  error,
+  onChange,
+  onSwitchVenue,
+  onClose,
+  onSave,
+  onRevert,
+  onKeepEditing,
+  onDiscard,
+}: RuleEditorProps) {
   const { t } = useTranslation('settings');
   const resolveValidation = useValidationError();
-  const [rows, setRows] = useState<EditorRow[]>(() => toEditorRows(initialTiers));
-  // Holds a `validation:` KEY (not English) so it resolves in the active language at render.
-  const [validationErrorKey, setValidationErrorKey] = useState<string | null>(null);
+  const venueText = useVenueText();
+  const [venueMenuOpen, setVenueMenuOpen] = useState(false);
 
-  const saveRule = useSaveRule();
-  const deleteRule = useDeleteRule();
-  const pending = saveRule.isPending || deleteRule.isPending;
+  const { symbol, source, rows, loaded, notice, pending } = state;
+  const sourceName = venueText.name(source);
+  const sourceCustom = isCustom(source);
 
-  const badge = marketBadge(target.market);
+  // ── What a save would do ──
+  const draft = parseEditorRows(rows);
+  const draftSignature = tiersSignature(draft);
+  const savedSignature = (v: Venue) => tiersSignature(tiersFor(v));
+  const differs = (v: Venue) => savedSignature(v) !== draftSignature;
+  const copies = selectedCopies(state, listed);
+  const targets = [source, ...copies];
+  const validationKey = validateTiers(draft);
+  const canSave = validationKey === null && targets.some(differs);
+  // Custom rules that will be lost. A copy sharing the edited venue's saved rule isn't one: the
+  // two just move together.
+  const replaced = copies.filter(
+    (v) => isCustom(v) && differs(v) && savedSignature(v) !== savedSignature(source),
+  );
+  // Venues of the opened rule that were taken off the copy list: saving leaves them alone.
+  const kept = listed.filter(
+    (v) => loaded.includes(v.key) && isCustom(v) && !targets.some((target) => target.key === v.key),
+  );
 
   const setRow = (i: number, patch: Partial<EditorRow>) =>
-    setRows((prev) => prev.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+    onChange({ rows: rows.map((r, j) => (j === i ? { ...r, ...patch } : r)) });
 
-  const onSave = () => {
-    const result = validateTiers(rows);
-    if (!result.ok) {
-      setValidationErrorKey(result.errorKey);
-      return;
+  const upgradeRequired = isSubscriptionError(error);
+
+  /** Footer lines, in order. The overwrite warning is never hidden by a result line. */
+  const status = ((): { text: string; className: string }[] => {
+    if (pending) {
+      return [
+        { text: t('rules.editor.unsaved', { venue: sourceName }), className: 'text-warning-text' },
+      ];
     }
-    setValidationErrorKey(null);
-    saveRule.mutate({ target, tiers: result.tiers });
-  };
-
-  const onRevert = () => {
-    setValidationErrorKey(null);
-    // On success the override is gone — collapse the editor (the book now follows the default).
-    deleteRule.mutate(target, { onSuccess: onClose });
-  };
-
-  // Error precedence: a client-side validation message wins; otherwise surface the mutation error.
-  const mutationError = saveRule.error ?? deleteRule.error;
-  const showUpgrade = isSubscriptionError(mutationError);
-  const errorText = validationErrorKey
-    ? resolveValidation(validationErrorKey)
-    : mutationError && !showUpgrade
-      ? mutationError instanceof ApiError && mutationError.status === 400
-        ? mutationError.message // user-safe backend validation envelope (§6.5); shown verbatim
-        : t('rules.editor.saveError')
-      : null;
+    if (validationKey) {
+      return [{ text: resolveValidation(validationKey) ?? '', className: 'text-danger-text' }];
+    }
+    const lines: { text: string; className: string }[] = [];
+    if (error && !upgradeRequired) {
+      // A 400's message is the backend's user-safe validation envelope (§6.5); shown verbatim.
+      const text =
+        error instanceof ApiError && error.status === 400
+          ? error.message
+          : t('rules.editor.saveError');
+      lines.push({ text, className: 'text-danger-text' });
+    } else if (notice) {
+      const values = { count: notice.venues.length, names: venueText.names(notice.venues) };
+      lines.push({
+        text:
+          notice.kind === 'saved'
+            ? t('rules.editor.saved', values)
+            : t('rules.editor.nowDefault', values),
+        className: 'text-bid',
+      });
+    }
+    if (replaced.length > 0) {
+      lines.push({
+        text:
+          replaced.length > 3
+            ? t('rules.editor.replacesMany', { count: replaced.length })
+            : t('rules.editor.replaces', {
+                count: replaced.length,
+                names: venueText.names(replaced),
+              }),
+        className: 'text-warning-text',
+      });
+    }
+    if (kept.length > 0) {
+      lines.push({
+        text: t('rules.editor.keeps', { count: kept.length, names: venueText.names(kept) }),
+        className: 'text-text-secondary',
+      });
+    }
+    return lines;
+  })();
 
   return (
-    <section className="overflow-hidden rounded-[10px] border border-border bg-input">
-      {/* Header */}
-      <div className="flex items-center gap-2.5 border-b border-border-subtle px-4 py-[13px]">
+    <section
+      ref={ref}
+      aria-label={t('rules.editor.aria', { symbol: fmtSymbol(symbol) })}
+      // The scroll margin clears the sticky tab bar on the routed Settings page.
+      className="scroll-mt-[60px] scroll-mb-4 rounded-[10px] border border-border bg-input"
+    >
+      {/* Header. Below `sm` the venue menu is anchored to it rather than to the trigger, so it fits. */}
+      <div className="relative flex flex-wrap items-center gap-2.5 border-b border-border-subtle px-4 py-[13px]">
         <span className="font-mono text-[14px] tracking-[0.02em] text-text-strong">
-          {fmtSymbol(target.symbol)}
+          {fmtSymbol(symbol)}
         </span>
-        <span
-          className={`rounded border px-[5px] py-px font-mono text-[9px] tracking-[0.08em] ${badge.className}`}
+        <Dropdown
+          open={venueMenuOpen}
+          onOpen={() => setVenueMenuOpen(true)}
+          onClose={() => setVenueMenuOpen(false)}
+          label={t('rules.editor.changeVenue', { venue: sourceName })}
+          disabled={busy}
+          wrapperClassName="flex-none sm:relative sm:ml-1.5"
+          triggerClassName="flex h-[35px] min-w-[176px] cursor-pointer items-center gap-2 rounded-lg border
+                            border-accent bg-accent/10 pr-[9px] pl-2.5 text-left text-[13px] font-medium
+                            text-text-strong transition-colors hover:bg-accent/[0.18]
+                            disabled:cursor-not-allowed disabled:opacity-50"
+          menuClassName="left-4 max-h-[268px] w-[250px] sm:left-0"
+          trigger={
+            <>
+              <ExchangeName id={source.exchange} />
+              <MarketTag market={source.market} />
+            </>
+          }
         >
-          {badge.label}
-        </span>
-        <span
-          className={`rounded border px-[5px] py-px font-mono text-[9px] tracking-[0.08em] ${
-            isCustom
-              ? 'border-accent/45 bg-accent/[0.12] text-accent'
-              : 'border-border-input text-text-muted'
-          }`}
-        >
-          {t(SOURCE_KEY[source])}
-        </span>
+          {listed.map((v) => (
+            <DropdownOption
+              key={v.key}
+              selected={v.key === source.key}
+              onPick={() => {
+                setVenueMenuOpen(false);
+                if (v.key !== source.key) onSwitchVenue(v);
+              }}
+            >
+              <ExchangeName id={v.exchange} />
+              <MarketTag market={v.market} />
+              <span className="flex-1" />
+              {isCustom(v) && <AccentTag>{t('rules.custom')}</AccentTag>}
+            </DropdownOption>
+          ))}
+        </Dropdown>
         <div className="flex-1" />
+        <span className="font-mono text-[11px] tracking-[0.02em] text-text-muted">
+          {t('rules.editor.coverage', { n: listed.filter(isCustom).length, total: listed.length })}
+        </span>
         <button
           type="button"
           onClick={onClose}
+          disabled={busy}
           title={t('rules.editor.close')}
-          className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-lg border
+          aria-label={t('rules.editor.close')}
+          className="inline-flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-lg border
                      border-border-input text-[14px] leading-none text-text-secondary transition-colors
-                     hover:bg-white/5 hover:text-text-strong"
+                     hover:bg-white/5 hover:text-text-strong disabled:cursor-not-allowed disabled:opacity-50"
         >
           ×
         </button>
       </div>
 
-      {/* Threshold grid */}
-      <div className="flex flex-col gap-2 px-4 pt-3.5 pb-2">
-        <div className="grid grid-cols-[58px_1fr_1fr] gap-2.5 px-0.5 pb-0.5 font-mono text-[9px] tracking-[0.1em] text-text-muted">
-          <span>{t('rules.editor.col.tier')}</span>
-          <span>{t('rules.editor.col.minNotional')}</span>
-          <span>{t('rules.editor.col.maxDistance')}</span>
-        </div>
-        {rows.map((row, i) => (
-          <div key={row.tier} className="grid grid-cols-[58px_1fr_1fr] items-center gap-2.5">
-            <span className="flex items-center gap-2">
-              <span
-                className="h-[9px] w-[9px] flex-none rounded-full"
-                style={{ background: TIER_COLORS[row.tier] ?? 'var(--color-text-dim)' }}
-              />
-              <span className="font-mono text-[13px] tracking-[0.04em] text-text-strong">
-                T{row.tier}
-              </span>
-            </span>
-            <span className="relative flex items-center">
-              <span className="pointer-events-none absolute left-3 font-mono text-[12px] text-text-dim">
-                $
-              </span>
-              <input
-                type="text"
-                inputMode="decimal"
-                value={row.minNotional}
-                onChange={(e) => setRow(i, { minNotional: e.target.value })}
-                className="box-border w-full rounded-lg border border-border-input bg-bg py-[9px]
-                           pr-3 pl-[26px] font-mono text-[12px] tracking-[0.02em] text-text-strong
-                           outline-none focus:border-accent"
-              />
-            </span>
-            <span className="relative flex items-center">
-              <input
-                type="text"
-                inputMode="decimal"
-                value={row.maxDistancePct}
-                onChange={(e) => setRow(i, { maxDistancePct: e.target.value })}
-                className="box-border w-full rounded-lg border border-border-input bg-bg py-[9px]
-                           pr-[30px] pl-3 font-mono text-[12px] tracking-[0.02em] text-text-strong
-                           outline-none focus:border-accent"
-              />
-              <span className="pointer-events-none absolute right-3 font-mono text-[12px] text-text-dim">
-                %
-              </span>
-            </span>
+      {/* The 1px gap over a border-colored background draws the divider between the panels, in
+          whichever direction they are laid out (side by side, or wrapped when narrow). */}
+      <div className="flex flex-wrap gap-px bg-border-subtle">
+        {/* Thresholds of the venue being edited */}
+        <div className="flex min-w-0 flex-[1.4_1_380px] flex-col gap-2 bg-input px-4 pt-3.5 pb-4">
+          <div className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
+            <h4 className="text-[13px] font-semibold text-text">
+              {t('rules.editor.thresholds', { venue: sourceName })}
+            </h4>
+            {sourceCustom ? (
+              <AccentTag>{t('rules.custom')}</AccentTag>
+            ) : (
+              <NeutralTag>
+                {t(highLiquidity ? 'rules.editor.source.highLiq' : 'rules.editor.source.default')}
+              </NeutralTag>
+            )}
           </div>
-        ))}
+          <div className={`${TIER_GRID} pt-[3px] font-mono text-[9px] tracking-[0.1em] text-text-muted`}>
+            <span>{t('rules.editor.col.tier')}</span>
+            <span>{t('rules.editor.col.minNotional')}</span>
+            <span>{t('rules.editor.col.maxDistance')}</span>
+          </div>
+          {rows.map((row, i) => (
+            <div key={row.tier} className={`${TIER_GRID} items-center`}>
+              <span className="flex items-center gap-2">
+                <span
+                  className="h-[9px] w-[9px] flex-none rounded-full"
+                  style={{ background: TIER_COLORS[row.tier] ?? 'var(--color-text-dim)' }}
+                />
+                <span className="font-mono text-[13px] tracking-[0.04em] text-text-strong">
+                  T{row.tier}
+                </span>
+              </span>
+              <span className="relative flex items-center">
+                <span className="pointer-events-none absolute left-3 font-mono text-[12px] text-text-dim">
+                  $
+                </span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  aria-label={t('rules.editor.minNotionalAria', { tier: row.tier })}
+                  value={row.minNotional}
+                  onChange={(e) => setRow(i, { minNotional: e.target.value })}
+                  className={`${INPUT} pr-3 pl-[26px] ${
+                    isMinNotionalValid(draft[i].minNotional) ? 'border-border-input' : 'border-danger'
+                  }`}
+                />
+              </span>
+              <span className="relative flex items-center">
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  aria-label={t('rules.editor.maxDistanceAria', { tier: row.tier })}
+                  value={row.maxDistancePct}
+                  onChange={(e) => setRow(i, { maxDistancePct: e.target.value })}
+                  className={`${INPUT} pr-[30px] pl-3 ${
+                    isMaxDistanceValid(draft[i].maxDistance) ? 'border-border-input' : 'border-danger'
+                  }`}
+                />
+                <span className="pointer-events-none absolute right-3 font-mono text-[12px] text-text-dim">
+                  %
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Hidden when the ticker has no other venue; the thresholds then take the full width.
+            Remounted per book, so a half-open "Add exchange" row never carries over. */}
+        {otherVenues(listed, source).length > 0 && (
+          <RuleCopyPanel
+            key={`${symbol}|${source.key}`}
+            state={state}
+            listed={listed}
+            selectedCount={copies.length}
+            isCustom={isCustom}
+            rangeOf={(v) => ruleSummary(tiersFor(v))}
+            onChange={onChange}
+          />
+        )}
       </div>
 
-      {/* Error / subscription gate */}
-      {showUpgrade ? (
-        <div className="px-4 pb-2">
+      {upgradeRequired && (
+        <div className="border-t border-border-subtle px-4 pt-3">
           <UpgradeNote />
         </div>
-      ) : errorText ? (
-        <p className="px-4 pb-2 font-mono text-[11px] tracking-[0.03em] text-danger">{errorText}</p>
-      ) : null}
+      )}
 
-      {/* Footer */}
-      <div className="flex items-center justify-end gap-2.5 px-4 pt-3 pb-3.5">
-        {isCustom && (
-          <button
-            type="button"
-            onClick={onRevert}
-            disabled={pending}
-            className="rounded-lg border border-danger/45 px-4 py-2 text-[13px] text-danger transition-colors
-                       hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {deleteRule.isPending ? t('rules.editor.reverting') : t('rules.editor.revert')}
-          </button>
+      {/* Footer: what will happen, then the actions */}
+      <div
+        className={`flex min-h-[60px] flex-wrap items-center justify-end gap-2.5 px-4 py-3 ${
+          upgradeRequired ? '' : 'border-t border-border-subtle'
+        }`}
+      >
+        <div role="status" className="flex-[1_1_220px] text-[12px] leading-normal">
+          {status.map((line) => (
+            <p key={line.text} className={line.className}>
+              {line.text}
+            </p>
+          ))}
+        </div>
+        {pending ? (
+          <>
+            <button
+              type="button"
+              onClick={onKeepEditing}
+              className={`${SECONDARY_BUTTON} border-border-input text-text-secondary hover:bg-white/5`}
+            >
+              {t('rules.editor.keepEditing')}
+            </button>
+            <button
+              type="button"
+              onClick={onDiscard}
+              disabled={busy}
+              className={`${SECONDARY_BUTTON} border-danger/45 text-danger hover:bg-danger/10`}
+            >
+              {t('rules.editor.discard')}
+            </button>
+          </>
+        ) : (
+          <>
+            {sourceCustom && (
+              <button
+                type="button"
+                onClick={onRevert}
+                disabled={busy}
+                className={`${SECONDARY_BUTTON} border-danger/45 text-danger hover:bg-danger/10`}
+              >
+                {reverting ? t('rules.editor.reverting') : t('rules.editor.revert')}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onSave(draft, targets)}
+              disabled={busy || !canSave}
+              className="cursor-pointer rounded-lg bg-accent px-[18px] py-[9px] text-[13px] font-medium text-bg
+                         transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {saving
+                ? t('rules.editor.saving')
+                : targets.length > 1
+                  ? t('rules.editor.saveTo', { count: targets.length })
+                  : t('rules.editor.save')}
+            </button>
+          </>
         )}
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={pending}
-          className="rounded-lg bg-accent px-[18px] py-2 text-[13px] font-medium text-bg transition-[filter]
-                     hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {saveRule.isPending ? t('rules.editor.saving') : t('rules.editor.save')}
-        </button>
       </div>
     </section>
   );

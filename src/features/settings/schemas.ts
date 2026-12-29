@@ -46,8 +46,9 @@ export const defaultRuleSchema = z.object({
 });
 
 export const customRuleSchema = z.object({
-  symbol: z.string(),
+  exchange: z.string(), // open set, as in `/api/exchanges`
   market: z.enum(['SPOT', 'FUTURES']),
+  symbol: z.string(),
   tiers: z.array(tierThresholdSchema),
 });
 
@@ -57,13 +58,18 @@ export type TierThreshold = z.infer<typeof tierThresholdSchema>;
 export type DefaultRule = z.infer<typeof defaultRuleSchema>;
 export type CustomRule = z.infer<typeof customRuleSchema>;
 
-/** One `(symbol, market)` target for a `PUT`/`DELETE`. */
+/** One `(exchange, market, symbol)` order book: the target of a `PUT`/`DELETE`. */
 export interface RuleTarget {
-  symbol: string;
+  exchange: string;
   market: Market;
+  symbol: string;
 }
 
-/** `PUT /api/rules` body — bulk upsert (we always send a single assignment + target). */
+/** The canonical key of a rule: always all three fields, as in the feed (`EXCHANGE:MARKET:SYMBOL`). */
+export const ruleKey = ({ exchange, market, symbol }: RuleTarget): string =>
+  `${exchange}:${market}:${symbol}`;
+
+/** `PUT /api/rules` body — bulk upsert (we always send one assignment, with one or more targets). */
 export interface PutRulesRequest {
   assignments: { rule: { tiers: TierThreshold[] }; targets: RuleTarget[] }[];
 }
