@@ -1,8 +1,6 @@
 # API Documentation: Orderbook Classification Rules
 
-> **Status**: this is the agreed contract for per-exchange rules. The backend is still being built on
-> `feature/abu-per-venue-rules`, so production still serves the old contract. Backend and frontend are
-> released together.
+> **Status**: live in production since 2026-12-29.
 
 ## What Changed (Breaking)
 
