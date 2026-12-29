@@ -113,7 +113,8 @@
       "clusters": "Clusters",
       "clustersTitle": "Active order clusters",
       "spikes": "Spikes",
-      "spikesTitle": "Price and volume spikes"
+      "spikesTitle": "Price and volume spikes",
+      "unread": "{{label}}, {{n}} unread"
     },
     "searchPlaceholder": "Search ticker, price, size…",
     "empty": "No matching notifications",
@@ -123,7 +124,17 @@
     "emptyClustersSearch": "No matching clusters",
     "clearSpikes": "Clear all spike alerts",
     "openSpikes": "Open price and volume spikes",
-    "emptySpikes": "No matching spike alerts"
+    "emptySpikes": "No matching spike alerts",
+    "clearClusters": "Live clusters can’t be cleared",
+    "panes": {
+      "top": "Top alert types",
+      "bottom": "Bottom alert types",
+      "resize": "Drag to resize (or use the up and down arrow keys)",
+      "dropHere": "Drop here to open below",
+      "moveToTop": "Move to top",
+      "moveToBottom": "Move to bottom",
+      "closeMenu": "Close menu"
+    }
   },
   "dashboard": {
     "reconnecting": "Reconnecting to the feed…",

@@ -358,11 +358,19 @@ components or pages.
 - **`notifications/useUnreadCounts.ts`** — `useDepthUnread()` / `useTradeUnread()`, the visible
   unread counts shared by the handle badges and the tab chips.
 - **Notification panel tabs:** `NotificationPanel` has four tabs, order book (depth), large
-  trades, active clusters (`ClusterList` → `ClusterCard`) and price/volume spikes (`SpikeCard`); `DashboardPage` owns the active tab next to `notifOpen`, because each of the four
-  collapsed handles (`NotificationHandle`: depth ladder, lightning, stack, spike line) opens the panel on its own
-  tab. While the panel is open on a tab, that stream's store is told it's being viewed
-  (`setViewing`) and counts nothing as unread, so only an inactive tab shows a chip (hidden at
-  0); the shared search and "Clear all" act on the active tab. `TradeCard` (memoized — alerts never change) renders a
+  trades, active clusters (`ClusterList` → `ClusterCard`) and price/volume spikes (`SpikeCard`),
+  in one pane or split over two stacked ones. `DashboardPage` owns the `PaneLayout` (pure logic in
+  `notifications/paneLayout.ts`; not persisted) next to `notifOpen`, because each of the four
+  collapsed handles (`NotificationHandle`: depth ladder, lightning, stack, spike line) opens the
+  panel on its own tab. `NotificationPanes` owns the interaction: dragging a tab down opens the
+  second pane (pointer events, **not** HTML5 drag and drop, so touch works), a divider
+  resizes, a tab's context menu moves it without dragging, and emptying a pane closes it.
+  `PaneTabBar` names every tab up to three per pane; with more, only the active one, the rest are
+  icons. A stream whose list is on screen in either pane tells its store it's being viewed
+  (`setViewing`) and counts nothing as unread, so only other tabs show the corner badge (hidden at
+  0). The search is shared by both panes; each pane has its own "Clear all" for its active tab,
+  disabled on clusters (live state). The lists (`AlertLists.tsx`) are memoized and subscribe to
+  their own stores, so dragging or resizing re-renders no cards. `TradeCard` (memoized — alerts never change) renders a
   trade: headline size following the QTY/$ toggle, a 4-pip `notional / threshold` meter, the
   taker-side badge and, for sweeps (`levels > 1`), the first → last price path with its impact.
 - **`tiers.ts`** — the tier→color scale (indexed by tier, index 0 an unused placeholder) shared by
@@ -372,12 +380,16 @@ components or pages.
   `NotificationPanel`, `NotificationHandle`, `NotificationCard`, `TradeCard`, `ExchangeLogo`) are conventional
   React reading from the stores via selectors — see `DashboardPage.tsx` for how the page composes
   them.
-- **Header layout:** `--header-h` on `DashboardPage`'s root is the single source of the header's
-  height (60px, one row, from `lg` = 1024px up; 104px below `lg`, where Sort + Exchanges wrap to a
-  second row). The notifications panel, its handle and the reconnect notice are positioned from it
-  — use the variable, never a hardcoded `60px`. The header never scrolls horizontally; below `sm`
-  secondary info (ticker count) is hidden. `lg` matches `WIDE_QUERY`, where the panel switches
-  from pushing the grid to overlaying it.
+- **Header layout:** from `lg` (1024px, `WIDE_QUERY`) up, the open notifications panel is full
+  height and pushes the header as well as the grid; below `lg` it overlays the grid, starting under
+  the header. So the header is laid out by its **own** width, not the viewport's: `DashboardPage`
+  wraps it in a sticky `@container`, and everything in it (`DashboardHeader`, `SortMenu`,
+  `ExchangeFilterMenu`) uses the `header-sm/md/lg/xl:` variants from `index.css`, never plain
+  `sm:`/`lg:`. It is 60px and one row from `header-lg` up, else 104px with Sort + Exchanges on a
+  second row (which also happens on `lg` viewports too narrow for header + panel). `--header-h` on
+  the page root is the **unpushed** header's height, for the overlaying panel and the handle; the
+  header re-sets it for itself, and the reconnect notice hangs off the wrapper. The header never
+  scrolls horizontally; below `header-sm` secondary info (ticker count) is hidden.
 - **Header dropdowns** (`SortMenu`, `ExchangeFilterMenu`) render their menu + outside-click
   catcher in a **portal on `<body>`** at `z-[60]` (above the panel `z-50` and handle `z-40`, below
   the Settings modal `z-[100]`), positioned by `components/useAnchoredMenu.ts` (fixed, under the

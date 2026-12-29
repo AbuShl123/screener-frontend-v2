@@ -24,7 +24,7 @@ interface DashboardHeaderProps {
 }
 
 /**
- * Full-width sticky app header (design template "Dashboard"). QTY / $ USD toggle,
+ * App header, inside `DashboardPage`'s sticky wrapper (design template "Dashboard"). QTY / $ USD toggle,
  * Settings, Log out, and the profile avatar (links to `/account`) are all functional.
  * The dashboard deliberately does NOT block on `/me` — if the profile failed to load,
  * the avatar just falls back to "·".
@@ -57,41 +57,43 @@ export const DashboardHeader = memo(function DashboardHeader({
 
   return (
     <header
-      // Height comes from `--header-h` (set on `DashboardPage`'s root), which the notifications
-      // panel, its handle and the reconnect notice also read: 60px from `lg` up (one row, the
-      // desktop layout), 104px below `lg`, where the header wraps into two rows — Sort and
-      // Exchanges move to a second row (`order-last basis-full` below) so nothing scrolls or
-      // clips. Below `sm`, secondary info (ticker count) is hidden and spacing tightens.
+      // The `header-*` variants (`index.css`) follow the header's own width, which the open
+      // notifications panel reduces. From `header-lg` up it is one 60px row (the desktop
+      // layout); below, 104px and two rows — Sort and Exchanges move to a second row
+      // (`order-last basis-full` below) so nothing scrolls or clips. Below `header-sm`,
+      // secondary info (ticker count) is hidden and spacing tightens. `--header-h`
+      // equals the value on `DashboardPage`'s root unless the panel squeezes the header into two
+      // rows on an `lg` viewport. The 1px is the wrapper's bottom border.
       // The dropdowns render in a portal (`useAnchoredMenu`), so this layout doesn't affect them.
-      className="sticky top-0 z-10 flex h-[var(--header-h)] flex-wrap content-center items-center gap-x-2
-                 gap-y-3 border-b border-border bg-surface-marketing px-4
-                 sm:gap-x-3 md:gap-x-4 md:px-8 xl:gap-x-6"
+      className="flex h-[calc(var(--header-h)-1px)] flex-wrap content-center items-center gap-x-2
+                 gap-y-3 px-4 [--header-h:104px] header-sm:gap-x-3 header-md:gap-x-4 header-md:px-8
+                 header-lg:[--header-h:60px] header-xl:gap-x-6"
     >
       {/* Brand (presentational) */}
       <div className="flex items-center gap-[11px]">
         <span className="h-[14px] w-[14px] rotate-45 rounded-[2px] bg-accent" />
-        <span className="hidden font-mono text-[15px] font-medium tracking-[0.24em] text-text-strong md:inline">
+        <span className="hidden font-mono text-[15px] font-medium tracking-[0.24em] text-text-strong header-md:inline">
           SCREENER
         </span>
       </div>
 
-      <span className="hidden h-[22px] w-px bg-border sm:block" />
+      <span className="hidden h-[22px] w-px bg-border header-sm:block" />
 
       {/* Watchlist context (display only; hidden on phone widths) */}
-      <div className="hidden items-baseline gap-2 whitespace-nowrap sm:flex">
-        <span className="hidden text-[13px] text-text-secondary xl:inline">{t('header.watchlist')}</span>
+      <div className="hidden items-baseline gap-2 whitespace-nowrap header-sm:flex">
+        <span className="hidden text-[13px] text-text-secondary header-xl:inline">{t('header.watchlist')}</span>
         <span className="font-mono text-[11px] tracking-[0.06em] text-text-muted">
           {t('header.tickers', { n: tickerCount })}
         </span>
       </div>
 
-      <span className="hidden h-[22px] w-px bg-border lg:block" />
+      <span className="hidden h-[22px] w-px bg-border header-lg:block" />
 
-      {/* Sort + Exchanges. From `lg` up: inline, in their desktop position (inner gap = the
-          header gap). Below `lg`: their own full-width second row, each control taking half. */}
+      {/* Sort + Exchanges. From `header-lg` up: inline, in their desktop position (inner gap =
+          the header gap). Below: their own full-width second row, each control taking half. */}
       <div
         className="order-last flex min-w-0 basis-full gap-2
-                   lg:order-none lg:basis-auto lg:gap-x-4 xl:gap-x-6"
+                   header-lg:order-none header-lg:basis-auto header-lg:gap-x-4 header-xl:gap-x-6"
       >
         {/* Sort control (functional) */}
         <SortMenu sortMode={sortMode} onSortModeChange={onSortModeChange} />
@@ -111,7 +113,7 @@ export const DashboardHeader = memo(function DashboardHeader({
               key={mode}
               type="button"
               onClick={() => onSizeModeChange(mode)}
-              className={`rounded-md px-2 py-[5px] font-mono text-[11px] tracking-[0.04em] sm:px-3
+              className={`rounded-md px-2 py-[5px] font-mono text-[11px] tracking-[0.04em] header-sm:px-3
                           transition-colors ${
                             active
                               ? 'bg-accent font-semibold text-bg'
@@ -146,7 +148,7 @@ export const DashboardHeader = memo(function DashboardHeader({
         type="button"
         onClick={onLogout}
         disabled={loggingOut}
-        className="rounded-lg border border-border-input px-3 py-2 text-[13px] text-text-secondary sm:px-4
+        className="rounded-lg border border-border-input px-3 py-2 text-[13px] text-text-secondary header-sm:px-4
                    whitespace-nowrap transition-colors hover:bg-white/5 hover:text-text-strong
                    disabled:cursor-not-allowed disabled:opacity-50"
       >

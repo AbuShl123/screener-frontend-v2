@@ -15,11 +15,14 @@ import { useExchangeFilterStore } from '@/features/orderbook/exchangeFilterStore
 import { DashboardHeader } from '@/features/orderbook/components/DashboardHeader';
 import { OrderbookCard } from '@/features/orderbook/components/OrderbookCard';
 import { NotificationHandle } from '@/features/orderbook/components/NotificationHandle';
+import { NotificationPanel, PANEL_WIDTH } from '@/features/orderbook/components/NotificationPanel';
 import {
-  NotificationPanel,
-  PANEL_WIDTH,
+  INITIAL_PANE_LAYOUT,
+  moveTab,
+  openTab,
   type NotificationTab,
-} from '@/features/orderbook/components/NotificationPanel';
+  type PaneZone,
+} from '@/features/orderbook/notifications/paneLayout';
 import { useOrderbookFeed } from '@/features/orderbook/useOrderbookFeed';
 import { useExchangeMetadata } from '@/features/orderbook/exchangeMetadata';
 import { sortKeys, type SortMode } from '@/features/orderbook/sortOrderbooks';
@@ -36,7 +39,7 @@ import { SettingsModal } from '@/features/settings';
 export type SizeMode = 'usd' | 'qty';
 
 /**
- * The dashboard: full-width sticky header + a masonry layout of live order books, one
+ * The dashboard: sticky header + a masonry layout of live order books, one
  * card per `(symbol, market)` streamed over `/ws`.
  *
  * Real-time architecture (CLAUDE.md): the socket writes a Zustand store OUTSIDE
@@ -63,12 +66,12 @@ export function DashboardPage() {
   const [sizeMode, setSizeMode] = useState<SizeMode>('usd');
   const [sortMode, setSortMode] = useState<SortMode>('importance');
   const isWide = useMediaQuery(WIDE_QUERY);
-  // Owned here because TWO things depend on it: the handle's visibility and `<main>`'s
-  // right padding. Default open to match the template on wide screens; on narrow ones the
+  // Owned here because several things depend on it: the handle's visibility and the right
+  // padding of the header and `<main>`. Default open to match the template on wide screens; on narrow ones the
   // panel would overlay the grid, so it starts closed there.
   const [notifOpen, setNotifOpen] = useState(() => matchesMedia(WIDE_QUERY));
   // Owned here too: each collapsed handle opens the panel on its own tab.
-  const [notifTab, setNotifTab] = useState<NotificationTab>('depth');
+  const [notifLayout, setNotifLayout] = useState(INITIAL_PANE_LAYOUT);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const keys = useOrderbookStore((s) => s.keys);
   const status = useOrderbookStore((s) => s.status);
@@ -120,61 +123,77 @@ export function DashboardPage() {
   }, [sortedKeys, colCount, hidden, sortMode]);
 
   // Below `lg` the panel overlays the grid instead of squeezing it (a 372px gutter leaves no
-  // room for cards), so it only pushes `<main>` on wide screens.
+  // room for cards), so it only pushes the header and `<main>` on wide screens.
   const panelPushes = notifOpen && isWide;
 
   // Stable callbacks so the memoized header / panel / handle / settings modal skip the page's
   // per-flush re-renders (importance sort subscribes the page to `books`).
   const openSettings = useCallback(() => setSettingsOpen(true), []);
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
+  const openNotifTab = useCallback(
+    (tab: NotificationTab) => setNotifLayout((l) => openTab(l, tab)),
+    [],
+  );
+  const moveNotifTab = useCallback(
+    (tab: NotificationTab, to: PaneZone) => setNotifLayout((l) => moveTab(l, tab, to)),
+    [],
+  );
   const openDepthNotifications = useCallback(() => {
-    setNotifTab('depth');
+    openNotifTab('depth');
     setNotifOpen(true);
-  }, []);
+  }, [openNotifTab]);
   const openTradeNotifications = useCallback(() => {
-    setNotifTab('trades');
+    openNotifTab('trades');
     setNotifOpen(true);
-  }, []);
+  }, [openNotifTab]);
   const openClusterNotifications = useCallback(() => {
-    setNotifTab('clusters');
+    openNotifTab('clusters');
     setNotifOpen(true);
-  }, []);
+  }, [openNotifTab]);
   const openSpikeNotifications = useCallback(() => {
-    setNotifTab('spikes');
+    openNotifTab('spikes');
     setNotifOpen(true);
-  }, []);
+  }, [openNotifTab]);
   const closeNotifications = useCallback(() => setNotifOpen(false), []);
 
   return (
-    // `--header-h`: the header's height — the single source for everything positioned under it
-    // (header itself, notifications panel + handle, reconnect notice). One 60px row from `lg`
-    // up; two rows (104px) below, where Sort/Exchanges wrap — the same `lg` breakpoint as
-    // `WIDE_QUERY`, so the two-row header always pairs with the overlaying panel.
+    // `--header-h`: the header's height while the panel isn't pushing it, which positions the
+    // overlaying panel and the handle. One 60px row from `lg` up; two rows (104px) below, where
+    // Sort/Exchanges wrap — the same `lg` breakpoint as `WIDE_QUERY`. A pushed header can need
+    // two rows above `lg` too, so `DashboardHeader` re-sets the variable by its own width.
     <div className="min-h-screen bg-bg text-text [--header-h:104px] lg:[--header-h:60px]">
-      <DashboardHeader
-        tickerCount={visibleKeys.length}
-        sizeMode={sizeMode}
-        onSizeModeChange={setSizeMode}
-        sortMode={sortMode}
-        onSortModeChange={setSortMode}
-        onOpenSettings={openSettings}
-        settingsOpen={settingsOpen}
-      />
+      {/* The open panel pushes the header like it pushes `<main>`. `@container`: the header lays
+          itself out by the width that leaves it (`header-*` variants in `index.css`). */}
+      <div
+        className="@container sticky top-0 z-10 border-b border-border bg-surface-marketing
+                   [transition:padding-right_260ms_cubic-bezier(0.22,0.61,0.36,1)]"
+        style={{ paddingRight: panelPushes ? PANEL_WIDTH : 0 }}
+      >
+        <DashboardHeader
+          tickerCount={visibleKeys.length}
+          sizeMode={sizeMode}
+          onSizeModeChange={setSizeMode}
+          sortMode={sortMode}
+          onSortModeChange={setSortMode}
+          onOpenSettings={openSettings}
+          settingsOpen={settingsOpen}
+        />
 
-      {/* Thin notice so a dead/stalled backend isn't silent (plan §7.1). A fixed overlay just
-          under the sticky header — NOT in the document flow, so it appearing/disappearing
-          never shifts the grid. Stops at the panel's edge while the panel pushes the content;
-          non-interactive so it never blocks a click on the cards beneath it. */}
-      {status === 'reconnecting' && (
-        <div
-          role="status"
-          className="pointer-events-none fixed top-[var(--header-h)] left-0 z-[9] border-b border-border-subtle
-                     bg-input px-4 py-2 text-center text-[12px] text-text-muted md:px-8"
-          style={{ right: panelPushes ? PANEL_WIDTH : 0 }}
-        >
-          {t('dashboard.reconnecting')}
-        </div>
-      )}
+        {/* Thin notice so a dead/stalled backend isn't silent (plan §7.1). Hangs just under the
+            header's bottom border, outside the document flow, so it appearing/disappearing
+            never shifts the grid. Stops at the panel's edge while the panel pushes the content;
+            non-interactive so it never blocks a click on the cards beneath it. */}
+        {status === 'reconnecting' && (
+          <div
+            role="status"
+            className="pointer-events-none absolute top-[calc(100%+1px)] left-0 border-b border-border-subtle
+                       bg-input px-4 py-2 text-center text-[12px] text-text-muted md:px-8"
+            style={{ right: panelPushes ? PANEL_WIDTH : 0 }}
+          >
+            {t('dashboard.reconnecting')}
+          </div>
+        )}
+      </div>
 
       {/* Right padding opens up for the panel; animates in step with the slide. The base
           horizontal padding is the right gutter, so open we override to keep it beyond the panel. */}
@@ -215,8 +234,9 @@ export function DashboardPage() {
       />
       <NotificationPanel
         open={notifOpen}
-        tab={notifTab}
-        onTabChange={setNotifTab}
+        layout={notifLayout}
+        onOpenTab={openNotifTab}
+        onMoveTab={moveNotifTab}
         sizeMode={sizeMode}
         onClose={closeNotifications}
       />
@@ -225,7 +245,7 @@ export function DashboardPage() {
   );
 }
 
-/** Tailwind's `lg` breakpoint: at and above it, the notification panel pushes the grid. */
+/** Tailwind's `lg` breakpoint: at and above it, the notification panel pushes the page. */
 const WIDE_QUERY = '(min-width: 1024px)';
 
 /** Synchronous one-off read (for initial state); `true` where `matchMedia` is unavailable. */

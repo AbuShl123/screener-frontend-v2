@@ -34,6 +34,23 @@
   --shadow-card: -16px 0 40px -24px rgba(0, 0, 0, 0.7);
 }
 
+/*
+ * Dashboard header breakpoints. They measure the header's own width (the `@container` around
+ * it in `DashboardPage`), not the viewport's, because the open notifications panel narrows it.
+ * `header-lg` (one row) also needs the `lg` viewport, so an unpushed header always agrees with
+ * `--header-h`; its and `header-xl`'s container widths leave room for a page scrollbar.
+ */
+@custom-variant header-sm (@container (width >= 640px));
+@custom-variant header-md (@container (width >= 768px));
+@custom-variant header-lg {
+  @media (width >= 1024px) {
+    @container (width >= 1000px) {
+      @slot;
+    }
+  }
+}
+@custom-variant header-xl (@container (width >= 1260px));
+
 /* Mirrors .scrollbar-slim below — the dashboard scrolls via the document itself, not an
    inner container, so the window scrollbar needs the same treatment applied directly. */
 html {

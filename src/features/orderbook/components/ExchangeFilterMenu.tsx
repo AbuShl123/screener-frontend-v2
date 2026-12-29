@@ -43,20 +43,20 @@ export function ExchangeFilterMenu() {
         : t('exchangeFilter.count', { n: visible.length, total: ids.length });
 
   return (
-    // Same responsive sizing as `SortMenu`'s trigger (half of row 2 below `lg`, inline above).
-    <div ref={anchorRef} className="relative min-w-0 flex-1 basis-0 lg:flex-initial lg:basis-auto">
+    // Same responsive sizing as `SortMenu`'s trigger (half of row 2 below `header-lg`, inline above).
+    <div ref={anchorRef} className="relative min-w-0 flex-1 basis-0 header-lg:flex-initial header-lg:basis-auto">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
         className={`flex w-full max-w-full items-center justify-between gap-2 whitespace-nowrap rounded-lg
-                    border border-border-input px-3 lg:inline-flex lg:w-auto
+                    border border-border-input px-3 header-lg:inline-flex header-lg:w-auto
                     py-2 font-sans text-[13px] transition-colors ${
                       open ? 'bg-white/5 text-text-strong' : 'bg-transparent text-text-secondary hover:bg-white/5 hover:text-text-strong'
                     }`}
       >
-        <span className="hidden text-text-dim xl:inline">{t('exchangeFilter.label')}</span>
+        <span className="hidden text-text-dim header-xl:inline">{t('exchangeFilter.label')}</span>
         <span className="min-w-0 truncate text-text-strong">{summary}</span>
         <svg
           width="12"
