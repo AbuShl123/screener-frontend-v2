@@ -267,7 +267,7 @@ export function NotificationPanes({
           aria-hidden="true"
           className="pointer-events-none absolute top-0 left-0 z-[7] flex items-center gap-1.5
                      rounded-lg border border-accent bg-input px-3 py-2 text-[13px] whitespace-nowrap
-                     text-text opacity-90 shadow-card"
+                     text-text opacity-90 shadow-[var(--shadow-card)]"
           style={{ transform: ghostTransform(drag.x, drag.y) }}
         >
           {TAB_ICONS[drag.tab]}
@@ -292,7 +292,7 @@ export function NotificationPanes({
               onMoveTab(menuTab, menuTarget);
             }}
             className="absolute right-3 z-[6] rounded-lg border border-border-input bg-input px-3.5
-                       py-[9px] text-[13px] text-text shadow-card transition-colors hover:border-accent"
+                       py-[9px] text-[13px] text-text shadow-[var(--shadow-card)] transition-colors hover:border-accent"
             style={{ top: menuTarget === 'top' ? `calc(${split * 100}% + 48px)` : 44 }}
           >
             {menuTarget === 'top' ? t('panel.panes.moveToTop') : t('panel.panes.moveToBottom')}

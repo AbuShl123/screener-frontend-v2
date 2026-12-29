@@ -139,7 +139,7 @@ export const NotificationPanel = memo(function NotificationPanel({
       // From `lg` up it takes the full height and pushes the header aside with the grid. Below, it
       // overlays the grid but starts under the header, whose controls would otherwise be covered.
       className="fixed top-[var(--header-h)] lg:top-0 right-0 bottom-0 z-50 flex flex-col border-l border-border
-                 bg-surface shadow-card
+                 bg-surface shadow-[var(--shadow-card)]
                  [transition:transform_260ms_cubic-bezier(0.22,0.61,0.36,1)]"
       style={{
         // Never wider than the viewport: on a phone-width window the panel overlays the grid.
@@ -158,7 +158,7 @@ export const NotificationPanel = memo(function NotificationPanel({
           aria-label={t('panel.collapseAria')}
           className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg
                      border border-border-input text-[16px] leading-none text-text-secondary
-                     transition-colors hover:bg-white/5 hover:text-text-strong"
+                     transition-colors hover:bg-overlay/5 hover:text-text-strong"
         >
           ×
         </button>

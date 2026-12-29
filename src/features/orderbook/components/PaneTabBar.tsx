@@ -125,7 +125,7 @@ export function PaneTabBar({
                   aria-hidden="true"
                   className="absolute top-0.5 right-0 inline-flex h-[17px] min-w-[17px] items-center
                              justify-center rounded-full bg-accent px-1 font-mono text-[10px]
-                             leading-none font-semibold text-bg"
+                             leading-none font-semibold text-accent-ink"
                 >
                   {count > 99 ? '99+' : count}
                 </span>
@@ -169,7 +169,7 @@ function ClearButton({ tab }: { tab: NotificationTab }) {
       aria-label={label}
       className="inline-flex h-[30px] w-[30px] flex-none items-center justify-center self-center
                  rounded-lg border border-border-input text-text-secondary transition-colors
-                 enabled:hover:bg-white/5 enabled:hover:text-danger
+                 enabled:hover:bg-overlay/5 enabled:hover:text-danger
                  disabled:cursor-not-allowed disabled:opacity-40"
     >
       <svg

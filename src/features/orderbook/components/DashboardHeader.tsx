@@ -116,7 +116,7 @@ export const DashboardHeader = memo(function DashboardHeader({
               className={`rounded-md px-2 py-[5px] font-mono text-[11px] tracking-[0.04em] header-sm:px-3
                           transition-colors ${
                             active
-                              ? 'bg-accent font-semibold text-bg'
+                              ? 'bg-accent font-semibold text-accent-ink'
                               : 'bg-transparent text-text-secondary hover:text-text-strong'
                           }`}
             >
@@ -136,8 +136,8 @@ export const DashboardHeader = memo(function DashboardHeader({
         className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border text-[16px]
                     transition-colors ${
                       settingsOpen
-                        ? 'border-accent bg-white/5 text-text-strong'
-                        : 'border-border-input text-text-secondary hover:bg-white/5 hover:text-text-strong'
+                        ? 'border-accent bg-overlay/5 text-text-strong'
+                        : 'border-border-input text-text-secondary hover:bg-overlay/5 hover:text-text-strong'
                     }`}
       >
         ⚙
@@ -149,7 +149,7 @@ export const DashboardHeader = memo(function DashboardHeader({
         onClick={onLogout}
         disabled={loggingOut}
         className="rounded-lg border border-border-input px-3 py-2 text-[13px] text-text-secondary header-sm:px-4
-                   whitespace-nowrap transition-colors hover:bg-white/5 hover:text-text-strong
+                   whitespace-nowrap transition-colors hover:bg-overlay/5 hover:text-text-strong
                    disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loggingOut ? t('header.loggingOut') : t('header.logout')}

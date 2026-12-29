@@ -25,14 +25,95 @@
   /* Lighter tints for small danger/warning TEXT (design tokens of the same names). */
   --color-danger-text: #f0a2a2;
   --color-warning-text: #f2d49b;
+  /* Hover / pressed / inset tint, always used with an opacity (`bg-overlay/5`): lightens in the
+     dark theme, darkens in the light one. */
+  --color-overlay: #ffffff;
+  /* The settings dialog's outline and the backdrop behind it. */
+  --color-modal-edge: rgba(255, 255, 255, 0.26);
+  --color-scrim: rgba(1, 2, 4, 0.76);
 
   --font-sans: 'IBM Plex Sans', sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
 
   /* Left-cast card shadow for the slide-out notification rail + its collapsed handle
-     (design template's `--shadow-card`). Directional so it reads against the right edge. */
+     (design template's `--shadow-card`). Directional so it reads against the right edge.
+     Use it as `shadow-[var(--shadow-card)]`: Tailwind's `shadow-card` utility inlines the value
+     at build time, so it would ignore the light theme's override. */
   --shadow-card: -16px 0 40px -24px rgba(0, 0, 0, 0.7);
 }
+
+/* Theme-dependent values that aren't Tailwind tokens (read with `var()` only). */
+:root {
+  /* Order book tier scale (`features/orderbook/tiers.ts`) and the bars' fill opacity. */
+  --tier-1: #57ff92;
+  --tier-2: #f7bb18;
+  --tier-3: #ff8080;
+  --tier-4: #a12eff;
+  --tier-fill: 26%;
+
+  /* Order book cards and the dashboard header are flat in the dark theme. */
+  --shadow-panel: 0 0 #0000;
+  --shadow-header: 0 0 #0000;
+  /* Settings ticker search results. */
+  --shadow-popover: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.6);
+
+  --scrollbar-color: rgba(255, 255, 255, 0.14);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.12);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.22);
+}
+
+/*
+ * Light (warm beige) theme, from the design's `DashboardPageLight`. DASHBOARD ONLY:
+ * `useDashboardTheme` sets `data-theme` on <html> while `DashboardPage` is mounted, so every
+ * other page stays dark. On <html> rather than the page root because the header menus are
+ * portaled to <body>. `.settings-modal` has its own light values below.
+ */
+[data-theme='light'] {
+  --color-bg: #e7dfd0;
+  --color-surface: #faf6ee;
+  --color-surface-marketing: #f4eee1;
+  --color-input: #efe8d9;
+  --color-raised: #fffdf8;
+  --color-popover: #ffffff;
+  --color-border: rgba(62, 48, 28, 0.16);
+  --color-border-subtle: rgba(62, 48, 28, 0.1);
+  --color-border-input: rgba(62, 48, 28, 0.22);
+  --color-text: #211c14;
+  --color-text-strong: #14110b;
+  --color-text-secondary: #4e4638;
+  --color-text-muted: #6d6455;
+  --color-text-dim: #928974;
+  --color-accent: #2f5fd0;
+  --color-accent-ink: #fdfbf6;
+  --color-bid: #0d7d52;
+  --color-danger: #c03c2f;
+  --color-warning: #a1701a;
+  --color-danger-text: #a3301f;
+  --color-warning-text: #7f540c;
+  /* Near-black on purpose: at the dark theme's opacities it gives the tints of the design,
+     which uses a lighter brown at higher opacities. */
+  --color-overlay: #0f0a00;
+  --color-modal-edge: rgba(62, 48, 28, 0.34);
+  --color-scrim: rgba(38, 30, 18, 0.48);
+
+  --tier-1: #0d8a52;
+  --tier-2: #c07d0a;
+  --tier-3: #cf3b32;
+  --tier-4: #6d3bd4;
+  --tier-fill: 34%;
+
+  --shadow-card: 0 24px 60px rgba(52, 38, 18, 0.24), 0 8px 20px rgba(52, 38, 18, 0.13);
+  --shadow-panel: 0 1px 2px rgba(52, 38, 18, 0.05), 0 4px 12px rgba(52, 38, 18, 0.07);
+  --shadow-header: 0 1px 0 rgba(62, 48, 28, 0.07), 0 6px 18px rgba(52, 38, 18, 0.06);
+  --shadow-popover: 0 20px 25px -5px rgba(52, 38, 18, 0.22), 0 8px 10px -6px rgba(52, 38, 18, 0.16);
+
+  --scrollbar-color: rgba(74, 58, 32, 0.2);
+  --scrollbar-thumb: rgba(74, 58, 32, 0.2);
+  --scrollbar-thumb-hover: rgba(74, 58, 32, 0.34);
+}
+
+/* `light:` for the few places where the light theme differs by more than a token's value. */
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
 
 /*
  * Dashboard header breakpoints. They measure the header's own width (the `@container` around
@@ -56,7 +137,7 @@
 html {
   scroll-behavior: smooth;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 html::-webkit-scrollbar {
   width: 10px;
@@ -65,13 +146,13 @@ html::-webkit-scrollbar-track {
   background: transparent;
 }
 html::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: var(--scrollbar-thumb);
   border-radius: 9999px;
   border: 3px solid transparent;
   background-clip: padding-box;
 }
 html::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.22);
+  background-color: var(--scrollbar-thumb-hover);
 }
 
 body {
@@ -104,14 +185,36 @@ body {
   --color-danger: #ff8585;
 }
 
+/* The same layering in the light theme. Must set every token the dark block above sets. */
+[data-theme='light'] .settings-modal {
+  --color-bg: #efe8d9;
+  --color-surface: #f7f1e5;
+  --color-surface-marketing: #efe7d7;
+  --color-input: #efe8d9;
+  --color-raised: #fffdf8;
+  --color-popover: #ffffff;
+  --color-border: rgba(62, 48, 28, 0.2);
+  --color-border-subtle: rgba(62, 48, 28, 0.13);
+  --color-border-input: rgba(62, 48, 28, 0.3);
+  --color-text: #17130c;
+  --color-text-strong: #14110b;
+  --color-text-secondary: #3f382b;
+  --color-text-muted: #5a5244;
+  --color-text-dim: #6b6251;
+  --color-accent: #2753bd;
+  --color-bid: #0b6b46;
+  --color-danger: #a8301f;
+  --color-warning: #85590f;
+}
+
 /*
- * Slim, unobtrusive scrollbar matching the dark terminal chrome (default browser bars
- * clash with the theme). Thumb is a translucent white pill inset via a transparent
+ * Slim, unobtrusive scrollbar matching the terminal chrome (default browser bars
+ * clash with the theme). Thumb is a translucent pill inset via a transparent
  * border; track is invisible. Applied to the notifications rail list.
  */
 .scrollbar-slim {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 .scrollbar-slim::-webkit-scrollbar {
   width: 10px;
@@ -120,11 +223,11 @@ body {
   background: transparent;
 }
 .scrollbar-slim::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: var(--scrollbar-thumb);
   border-radius: 9999px;
   border: 3px solid transparent;
   background-clip: padding-box;
 }
 .scrollbar-slim::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.22);
+  background-color: var(--scrollbar-thumb-hover);
 }

@@ -160,7 +160,7 @@ function ExchangeCard({ exchange, venues, mutedSets }: ExchangeCardProps) {
             )
           }
           className={`relative h-[22px] w-10 flex-none cursor-pointer rounded-full border p-0 transition-colors ${
-            anyOn ? 'border-accent bg-accent' : 'border-border-input bg-white/8'
+            anyOn ? 'border-accent bg-accent' : 'border-border-input bg-overlay/8'
           }`}
         >
           <span
@@ -198,7 +198,7 @@ function ExchangeCard({ exchange, venues, mutedSets }: ExchangeCardProps) {
                                 gap-2 rounded-lg border px-2.5 text-[13px] whitespace-nowrap transition-colors ${
                                   on
                                     ? 'border-solid border-accent/45 bg-accent/13 text-text-strong hover:bg-accent/20'
-                                    : 'border-dashed border-border-input bg-transparent text-text-muted hover:bg-white/4 hover:text-text-strong'
+                                    : 'border-dashed border-border-input bg-transparent text-text-muted hover:bg-overlay/4 hover:text-text-strong'
                                 }`}
                   >
                     <span

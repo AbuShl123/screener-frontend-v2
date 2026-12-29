@@ -33,7 +33,7 @@ import {
   estimateCardHeight,
 } from '@/features/orderbook/masonry';
 import type { BookKey } from '@/features/orderbook/types';
-import { SettingsModal } from '@/features/settings';
+import { SettingsModal, useDashboardTheme } from '@/features/settings';
 
 /** Display unit for card notionals. Template default is `$ USD`. */
 export type SizeMode = 'usd' | 'qty';
@@ -58,6 +58,7 @@ export type SizeMode = 'usd' | 'qty';
  */
 export function DashboardPage() {
   useOrderbookFeed();
+  useDashboardTheme();
   // Supported exchanges/markets from `/api/exchanges` → the runtime registry. Never blocks
   // rendering; the page itself reads nothing from the query.
   useExchangeMetadata();
@@ -166,6 +167,7 @@ export function DashboardPage() {
           itself out by the width that leaves it (`header-*` variants in `index.css`). */}
       <div
         className="@container sticky top-0 z-10 border-b border-border bg-surface-marketing
+                   shadow-[var(--shadow-header)]
                    [transition:padding-right_260ms_cubic-bezier(0.22,0.61,0.36,1)]"
         style={{ paddingRight: panelPushes ? PANEL_WIDTH : 0 }}
       >

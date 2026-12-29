@@ -3,6 +3,7 @@ import { z } from 'zod';
 import binanceLogo from '@/assets/exchanges/binance.png';
 import mexcLogo from '@/assets/exchanges/mexc.png';
 import bybitLogo from '@/assets/exchanges/bybit.png';
+import bybitInkLogo from '@/assets/exchanges/bybit-ink.png';
 import asterLogo from '@/assets/exchanges/aster.png';
 import { MARKETS, type Market } from '@/features/orderbook/types';
 
@@ -67,6 +68,11 @@ const BUNDLED_LOGOS: Readonly<Record<string, string>> = {
   MEXC: mexcLogo,
   BYBIT: bybitLogo,
   ASTER: asterLogo,
+};
+
+/** Dark-ink versions for the light theme, of bundled logos drawn in white. */
+const BUNDLED_INK_LOGOS: Readonly<Record<string, string>> = {
+  BYBIT: bybitInkLogo,
 };
 
 /** Used only when there is neither a cached nor a fresh server response. */
@@ -293,4 +299,9 @@ export function exchangeMeta(id: Exchange): ExchangeMeta {
 /** Logo source: bundled asset, else the sanitized server path, else null (letter fallback). */
 export function exchangeLogoSrc(id: Exchange): string | null {
   return Object.hasOwn(BUNDLED_LOGOS, id) ? BUNDLED_LOGOS[id] : exchangeMeta(id).logoUrl;
+}
+
+/** Replacement for `exchangeLogoSrc` in the light theme, or null if that logo suits both. */
+export function exchangeInkLogoSrc(id: Exchange): string | null {
+  return Object.hasOwn(BUNDLED_INK_LOGOS, id) ? BUNDLED_INK_LOGOS[id] : null;
 }

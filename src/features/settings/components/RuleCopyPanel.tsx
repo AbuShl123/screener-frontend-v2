@@ -159,11 +159,11 @@ export function RuleCopyPanel({
           onChange({ copyRows: rows.map((r, i) => (i === index ? toggleMarket(r, market) : r)) })
         }
         className="flex h-[35px] w-full cursor-pointer items-center justify-center rounded-lg
-                   transition-colors hover:bg-white/[0.06]"
+                   transition-colors hover:bg-overlay/[0.06]"
       >
         <span
           aria-hidden="true"
-          className={`inline-flex size-4 items-center justify-center rounded border text-bg ${
+          className={`inline-flex size-4 items-center justify-center rounded border text-accent-ink ${
             checked ? 'border-accent bg-accent' : 'border-text-muted bg-transparent'
           }`}
         >
@@ -308,7 +308,7 @@ export function RuleCopyPanel({
                   onChange({ copyAll: true });
                 }}
                 className="cursor-pointer rounded-lg border border-border-input px-[13px] py-[7px] text-[13px]
-                           text-text-secondary transition-colors hover:bg-white/5 hover:text-text-strong"
+                           text-text-secondary transition-colors hover:bg-overlay/5 hover:text-text-strong"
               >
                 {t('rules.copy.toAll')}
               </button>

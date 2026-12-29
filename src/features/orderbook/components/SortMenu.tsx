@@ -40,7 +40,7 @@ export function SortMenu({ sortMode, onSortModeChange }: SortMenuProps) {
         className={`flex w-full max-w-full items-center justify-between gap-2 whitespace-nowrap rounded-lg
                     border border-border-input px-3 header-lg:inline-flex header-lg:w-auto
                     py-2 font-sans text-[13px] transition-colors ${
-                      open ? 'bg-white/5 text-text-strong' : 'bg-transparent text-text-secondary hover:bg-white/5 hover:text-text-strong'
+                      open ? 'bg-overlay/5 text-text-strong' : 'bg-transparent text-text-secondary hover:bg-overlay/5 hover:text-text-strong'
                     }`}
       >
         <span className="hidden text-text-dim header-xl:inline">{t('sort.label')}</span>
@@ -82,7 +82,7 @@ export function SortMenu({ sortMode, onSortModeChange }: SortMenuProps) {
                     setOpen(false);
                   }}
                   className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-[11px] py-[9px]
-                              text-left font-sans text-[13px] transition-colors hover:bg-white/5 ${
+                              text-left font-sans text-[13px] transition-colors hover:bg-overlay/5 ${
                                 active ? 'bg-accent/[0.12] text-text-strong' : 'bg-transparent text-text-secondary'
                               }`}
                 >

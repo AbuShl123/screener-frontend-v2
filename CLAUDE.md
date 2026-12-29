@@ -128,7 +128,18 @@ Tailwind CSS **v4** (via the `@tailwindcss/vite` plugin), configured entirely in
 block of CSS custom properties. **Use the semantic token classes, not raw hex/Tailwind palette
 colors** — e.g. `bg-surface`, `text-text-secondary`, `border-border-subtle`, `text-accent`,
 `text-bid`, `text-danger`. Fonts are `font-sans` (IBM Plex Sans) and `font-mono` (IBM Plex Mono);
-the order book / numeric data uses mono. It's a dark theme; there is no light mode.
+the order book / numeric data uses mono. The app is dark; **only the dashboard also has a light
+(warm beige) theme**, picked in Settings → Appearance. `[data-theme='light']` in `index.css` re-values
+the same tokens, and `useDashboardTheme()` (`settings/themeStore.ts`, called by `DashboardPage`) sets
+that attribute on `<html>` only while the dashboard is mounted, because its menus are portaled to
+`<body>`. So in anything the dashboard renders:
+- no raw colors: hover/inset tints are `bg-overlay/5` (never `bg-white/5`), text on the accent is
+  `text-accent-ink`, tier colors are the `--tier-*` variables behind `TIER_COLORS`;
+- theme shadows are written `shadow-[var(--shadow-card)]`: the `shadow-card` utility inlines its
+  value at build time and ignores the light override;
+- a new token needs a light value too, and one set in `.settings-modal` needs one in its light block;
+- `light:` is the variant for the rare difference a token can't express.
+
 The Settings modal re-scopes the same tokens to a lighter slate palette (`.settings-modal` in
 `index.css`), so its components keep using the plain token classes, with `bg-raised` for cards and
 `bg-popover` for floating menus. Styling is
@@ -228,7 +239,7 @@ spinner) merged with live API data once it resolves.
 | Order book (real-time) | Store outside React, written by the WebSocket client | Zustand |
 | Notifications + trade alerts (real-time) | Stores outside React, written by the flush pipeline (not the socket directly) | Zustand |
 | Exchange registry | Store outside React, filled from `GET /api/exchanges` (TanStack Query), its localStorage cache and a bundled seed | Zustand |
-| Client preferences (exchange filter, notification settings) | Stores outside React, hydrated from and persisted to localStorage; no backend | Zustand |
+| Client preferences (exchange filter, notification settings, dashboard theme) | Stores outside React, hydrated from and persisted to localStorage; no backend | Zustand |
 | REST / server state (rules, billing, auth profile) | TanStack Query cache | `@tanstack/react-query` |
 | Forms | Local + schema-validated | React Hook Form + Zod (Zod schemas double as the runtime validator and the TS type source) |
 
@@ -430,7 +441,7 @@ Flow/UX rationale and the negative-path table (cancelled payment, lost tab, retr
 
 ### Settings feature module (`src/features/settings/`)
 
-Two independent concerns share this module, surfaced in two places with the same components:
+Three independent concerns share this module. The first two are surfaced in two places with the same components:
 `SettingsModal` (opened from the dashboard header; below `md` its nav rail becomes a tab strip
 above the content) and the routed `pages/SettingsPage.tsx` (`/account/settings`, inside
 `AccountLayout`, which remaps a few color tokens for its card depth):
@@ -467,6 +478,9 @@ above the content) and the routed `pages/SettingsPage.tsx` (`/account/settings`,
   specifically so `feedClient.ts` can read it synchronously via `getState()` on the flush hot path
   to filter which notifications get raised — same outside-React shape as `session.ts` and
   `orderbookStore.ts`.
+- **Appearance** (`AppearanceSettings.tsx`, `themeStore.ts`) — the dark/light theme picker, in the
+  modal only (the theme covers just the dashboard; see Styling). Client-side, persisted through
+  `storage.ts`, dark by default.
 
 Both pickers draw on `GET /api/tickers` (`schemas.ts`), whose `EXCHANGE_MARKET` venues are split by
 `parseVenue()`. The muted-tickers pool (`tickerPool.ts`) is de-duplicated by `(symbol, market)`,
