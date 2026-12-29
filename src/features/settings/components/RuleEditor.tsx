@@ -63,9 +63,9 @@ interface RuleEditorProps {
 
 const TIER_GRID = 'grid grid-cols-[40px_minmax(0,1fr)_minmax(0,0.7fr)] gap-2.5';
 const SECONDARY_BUTTON =
-  'cursor-pointer rounded-lg border px-4 py-2 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+  'cursor-pointer rounded-lg border px-4 py-2 text-[14px] transition-colors disabled:cursor-not-allowed disabled:opacity-50';
 const INPUT =
-  'box-border w-full rounded-lg border bg-bg py-[9px] font-mono text-[12px] tracking-[0.02em] text-text-strong outline-none focus:border-accent';
+  'box-border w-full rounded-lg border bg-bg py-[9px] font-mono text-[13px] tracking-[0.02em] text-text-strong outline-none focus:border-accent';
 
 export function RuleEditor({
   ref,
@@ -173,11 +173,11 @@ export function RuleEditor({
       ref={ref}
       aria-label={t('rules.editor.aria', { symbol: fmtSymbol(symbol) })}
       // The scroll margin clears the sticky tab bar on the routed Settings page.
-      className="scroll-mt-[60px] scroll-mb-4 rounded-[10px] border border-border bg-input"
+      className="scroll-mt-[60px] scroll-mb-4 rounded-[10px] border border-border-input bg-raised"
     >
       {/* Header. Below `sm` the venue menu is anchored to it rather than to the trigger, so it fits. */}
       <div className="relative flex flex-wrap items-center gap-2.5 border-b border-border-subtle px-4 py-[13px]">
-        <span className="font-mono text-[14px] tracking-[0.02em] text-text-strong">
+        <span className="font-mono text-[16px] font-medium tracking-[0.02em] text-text">
           {fmtSymbol(symbol)}
         </span>
         <Dropdown
@@ -188,7 +188,7 @@ export function RuleEditor({
           disabled={busy}
           wrapperClassName="flex-none sm:relative sm:ml-1.5"
           triggerClassName="flex h-[35px] min-w-[176px] cursor-pointer items-center gap-2 rounded-lg border
-                            border-accent bg-accent/10 pr-[9px] pl-2.5 text-left text-[13px] font-medium
+                            border-accent bg-accent/10 pr-[9px] pl-2.5 text-left text-[14px] font-medium
                             text-text-strong transition-colors hover:bg-accent/[0.18]
                             disabled:cursor-not-allowed disabled:opacity-50"
           menuClassName="left-4 max-h-[268px] w-[250px] sm:left-0"
@@ -216,7 +216,7 @@ export function RuleEditor({
           ))}
         </Dropdown>
         <div className="flex-1" />
-        <span className="font-mono text-[11px] tracking-[0.02em] text-text-muted">
+        <span className="font-mono text-[12px] tracking-[0.02em] text-text-muted">
           {t('rules.editor.coverage', { n: listed.filter(isCustom).length, total: listed.length })}
         </span>
         <button
@@ -237,9 +237,9 @@ export function RuleEditor({
           whichever direction they are laid out (side by side, or wrapped when narrow). */}
       <div className="flex flex-wrap gap-px bg-border-subtle">
         {/* Thresholds of the venue being edited */}
-        <div className="flex min-w-0 flex-[1.4_1_380px] flex-col gap-2 bg-input px-4 pt-3.5 pb-4">
+        <div className="flex min-w-0 flex-[1.4_1_380px] flex-col gap-2 bg-raised px-4 pt-3.5 pb-4">
           <div className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
-            <h4 className="text-[13px] font-semibold text-text">
+            <h4 className="text-[14px] font-semibold text-text">
               {t('rules.editor.thresholds', { venue: sourceName })}
             </h4>
             {sourceCustom ? (
@@ -250,7 +250,7 @@ export function RuleEditor({
               </NeutralTag>
             )}
           </div>
-          <div className={`${TIER_GRID} pt-[3px] font-mono text-[9px] tracking-[0.1em] text-text-muted`}>
+          <div className={`${TIER_GRID} pt-[3px] font-mono text-[11px] tracking-[0.1em] text-text-muted`}>
             <span>{t('rules.editor.col.tier')}</span>
             <span>{t('rules.editor.col.minNotional')}</span>
             <span>{t('rules.editor.col.maxDistance')}</span>
@@ -262,12 +262,12 @@ export function RuleEditor({
                   className="h-[9px] w-[9px] flex-none rounded-full"
                   style={{ background: TIER_COLORS[row.tier] ?? 'var(--color-text-dim)' }}
                 />
-                <span className="font-mono text-[13px] tracking-[0.04em] text-text-strong">
+                <span className="font-mono text-[14px] tracking-[0.04em] text-text-strong">
                   T{row.tier}
                 </span>
               </span>
               <span className="relative flex items-center">
-                <span className="pointer-events-none absolute left-3 font-mono text-[12px] text-text-dim">
+                <span className="pointer-events-none absolute left-3 font-mono text-[13px] text-text-dim">
                   $
                 </span>
                 <input
@@ -292,7 +292,7 @@ export function RuleEditor({
                     isMaxDistanceValid(draft[i].maxDistance) ? 'border-border-input' : 'border-danger'
                   }`}
                 />
-                <span className="pointer-events-none absolute right-3 font-mono text-[12px] text-text-dim">
+                <span className="pointer-events-none absolute right-3 font-mono text-[13px] text-text-dim">
                   %
                 </span>
               </span>
@@ -327,7 +327,7 @@ export function RuleEditor({
           upgradeRequired ? '' : 'border-t border-border-subtle'
         }`}
       >
-        <div role="status" className="flex-[1_1_220px] text-[12px] leading-normal">
+        <div role="status" className="flex-[1_1_220px] text-[13px] leading-normal">
           {status.map((line) => (
             <p key={line.text} className={line.className}>
               {line.text}
@@ -368,7 +368,7 @@ export function RuleEditor({
               type="button"
               onClick={() => onSave(draft, targets)}
               disabled={busy || !canSave}
-              className="cursor-pointer rounded-lg bg-accent px-[18px] py-[9px] text-[13px] font-medium text-bg
+              className="cursor-pointer rounded-lg bg-accent px-[18px] py-[9px] text-[14px] font-medium text-bg
                          transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving

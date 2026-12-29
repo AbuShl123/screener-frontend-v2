@@ -16,7 +16,6 @@ export function TickerSearch({
   onOpen,
   placeholder,
   heading,
-  resultsClassName = '',
   children,
 }: {
   query: string;
@@ -26,7 +25,6 @@ export function TickerSearch({
   placeholder: string;
   /** Small caption above the results. */
   heading?: string;
-  resultsClassName?: string;
   /** The results (or a "no match" note); anything falsy means there is nothing to show. */
   children: ReactNode;
 }) {
@@ -98,20 +96,20 @@ export function TickerSearch({
         onClick={show}
         placeholder={placeholder}
         autoComplete="off"
-        className="box-border w-full rounded-lg border border-border-input bg-input py-[11px]
-                   pr-3 pl-9 font-mono text-[12px] tracking-[0.02em] text-text outline-none
+        className="box-border w-full rounded-lg border border-border-input bg-input py-3
+                   pr-3 pl-[38px] font-mono text-[13px] tracking-[0.02em] text-text outline-none
                    focus:border-accent"
       />
       {showing && (
         // z-5: above the pane's content, below the Settings page's sticky tab bar (z-6).
         <div
           ref={resultsRef}
-          className={`absolute inset-x-0 top-[calc(100%+5px)] z-5 max-h-[300px] overflow-y-auto
-                      rounded-[10px] border border-border-input bg-input shadow-xl shadow-black/60
-                      scrollbar-slim ${resultsClassName}`}
+          className="absolute inset-x-0 top-[calc(100%+5px)] z-5 max-h-[300px] overflow-y-auto
+                      rounded-[10px] border border-border-input bg-popover shadow-xl shadow-black/60
+                      scrollbar-slim"
         >
           {heading && (
-            <div className="border-b border-border-subtle px-[13px] py-2 font-mono text-[10px]
+            <div className="border-b border-border-subtle px-[13px] py-2 font-mono text-[11px]
                             tracking-[0.08em] text-text-muted">
               {heading}
             </div>

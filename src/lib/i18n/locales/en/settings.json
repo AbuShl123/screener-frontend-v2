@@ -84,7 +84,7 @@
     "loadError": "Couldn't load tickers and rules.",
     "retry": "Try again",
     "noMatch": "No tickers match “{{query}}”",
-    "editRules": "Edit rules ›",
+    "editRules": "Edit rules",
     "custom": "CUSTOM",
     "notListed": "Not listed",
     "yourRules": {

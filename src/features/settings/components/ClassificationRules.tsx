@@ -238,13 +238,13 @@ export function ClassificationRules({ open }: { open: boolean }) {
   };
 
   return (
-    <div className="flex flex-col gap-[24px]">
+    <div className="flex flex-col gap-[30px]">
       {/* Intro + search */}
       <section className="flex flex-col gap-[15px]">
         <div className="flex items-baseline justify-between gap-3">
           <div>
             <span className="flex items-center gap-[7px]">
-              <h3 className="mb-[5px] text-[14px] font-semibold text-text">{t('rules.heading')}</h3>
+              <h3 className="mb-1.5 text-[16px] font-semibold text-text">{t('rules.heading')}</h3>
               <button
                 type="button"
                 onClick={() => setInfoOpen((v) => !v)}
@@ -257,13 +257,13 @@ export function ClassificationRules({ open }: { open: boolean }) {
               </button>
             </span>
             {infoOpen && (
-              <p className="max-w-[62ch] text-[13px] leading-[1.55] text-text-secondary">
+              <p className="max-w-[62ch] text-[14px] leading-[1.55] text-text-secondary">
                 {t('rules.info')}
               </p>
             )}
           </div>
           <span className="shrink-0 rounded-md border border-accent/45 bg-accent/[0.12] px-2 py-[3px]
-                           font-mono text-[10px] tracking-[0.1em] whitespace-nowrap text-accent">
+                           font-mono text-[11px] tracking-[0.1em] whitespace-nowrap text-accent">
             {t('rules.count', { n: customRules.length })}
           </span>
         </div>
@@ -287,10 +287,12 @@ export function ClassificationRules({ open }: { open: boolean }) {
                     type="button"
                     onClick={() => openTicker(symbol, listed)}
                     disabled={busy}
-                    className="flex w-full items-center justify-between gap-2.5 border-b border-border-subtle
-                               px-[13px] py-2.5 text-left transition-colors last:border-b-0 hover:bg-white/[0.03]
+                    title={t('rules.editRules')}
+                    className="group flex w-full items-center gap-3 border-b border-border-subtle
+                               px-[13px] py-2 text-left transition-colors last:border-b-0 hover:bg-white/[0.06]
                                disabled:cursor-not-allowed disabled:opacity-50"
                   >
+                    <WrenchIcon className="flex-none text-text-muted transition-colors group-enabled:group-hover:text-accent" />
                     <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                       <span className="font-mono text-[13px] tracking-[0.02em] text-text-strong">
                         {fmtSymbol(symbol)}
@@ -300,12 +302,11 @@ export function ClassificationRules({ open }: { open: boolean }) {
                       </span>
                       {customCount > 0 && <AccentTag>{t('rules.count', { n: customCount })}</AccentTag>}
                     </span>
-                    <span className="shrink-0 text-[12px] text-accent">{t('rules.editRules')}</span>
                   </button>
                 );
               })
             ) : (
-              <div className="px-[13px] py-5 text-center font-mono text-[12px] tracking-[0.03em] text-text-dim">
+              <div className="px-[13px] py-5 text-center font-mono text-[13px] tracking-[0.03em] text-text-dim">
                 {t('rules.noMatch', { query: query.trim() })}
               </div>
             ))}
@@ -313,7 +314,7 @@ export function ClassificationRules({ open }: { open: boolean }) {
 
         {/* Loading / error hints — the input stays usable; results appear when data lands. */}
         {failed.length > 0 ? (
-          <p className="font-mono text-[11px] tracking-[0.03em] text-danger">
+          <p className="font-mono text-[12px] tracking-[0.03em] text-danger">
             {t('rules.loadError')}{' '}
             <button
               type="button"
@@ -325,7 +326,7 @@ export function ClassificationRules({ open }: { open: boolean }) {
           </p>
         ) : (
           !ready && (
-            <p className="font-mono text-[11px] tracking-[0.03em] text-text-dim">
+            <p className="font-mono text-[12px] tracking-[0.03em] text-text-dim">
               {t('rules.loading')}
             </p>
           )
@@ -360,10 +361,10 @@ export function ClassificationRules({ open }: { open: boolean }) {
       {/* Your custom rules */}
       <section className="flex flex-col gap-[15px]">
         <div>
-          <h3 className="mb-[5px] text-[14px] font-semibold text-text">
+          <h3 className="mb-1.5 text-[16px] font-semibold text-text">
             {t('rules.yourRules.heading')}
           </h3>
-          <p className="max-w-[62ch] text-[13px] leading-[1.55] text-text-secondary">
+          <p className="max-w-[62ch] text-[14px] leading-[1.55] text-text-secondary">
             {t('rules.yourRules.desc')}
           </p>
         </div>
@@ -386,7 +387,7 @@ export function ClassificationRules({ open }: { open: boolean }) {
           (isSubscriptionError(revertGroup.error) ? (
             !listGated && <UpgradeNote />
           ) : (
-            <p className="text-[12px] leading-normal text-danger-text">
+            <p className="text-[13px] leading-normal text-danger-text">
               {revertGroup.error instanceof ApiError && revertGroup.error.status === 400
                 ? revertGroup.error.message
                 : t('rules.editor.saveError')}
@@ -394,5 +395,25 @@ export function ClassificationRules({ open }: { open: boolean }) {
           ))}
       </section>
     </div>
+  );
+}
+
+/** Leads every search result: picking one opens its rules for editing. */
+function WrenchIcon({ className }: { className: string }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+    </svg>
   );
 }

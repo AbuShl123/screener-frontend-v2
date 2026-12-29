@@ -96,15 +96,15 @@ export function SettingsPage() {
           </div>
           {/*
             The reused settings components were built to the modal's "raised" depth scheme
-            (bg-input insets over a bg-surface dialog). The Account Page design template
+            (lighter bg-raised cards over the dialog). The Account Page design template
             inverts it: insets sit at --color-bg (recessed) and the rule editor's number
-            fields at --color-input. That's an exact swap of the two tokens, so we remap
-            them for the card *contents* only — the card's own bg-input (the lightest layer)
+            fields at --color-input. That's a swap of those two tokens (plus `raised`, the
+            cards, which are recessed here too), so we remap them for the card *contents* only — the card's own bg-input (the lightest layer)
             stays outside this wrapper. Literal values are required: a var()-based swap would
-            be self-referential. The modal renders the same components without this wrapper,
-            so its appearance is unchanged.
+            be self-referential. The modal has its own token scope instead
+            (`.settings-modal` in index.css).
           */}
-          <div className="[--color-bg:#0d1219] [--color-input:#06080c]">
+          <div className="[--color-bg:#0d1219] [--color-input:#06080c] [--color-raised:#06080c]">
             <ClassificationRules open={true} />
           </div>
         </div>
@@ -119,7 +119,7 @@ export function SettingsPage() {
             {t('modal.nav.notifications')}
           </div>
           {/* Same token swap as the rules card above — see that comment for the rationale. */}
-          <div className="[--color-bg:#0d1219] [--color-input:#06080c]">
+          <div className="[--color-bg:#0d1219] [--color-input:#06080c] [--color-raised:#06080c]">
             <NotificationsSettings open={true} />
           </div>
         </div>

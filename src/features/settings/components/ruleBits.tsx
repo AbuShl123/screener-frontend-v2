@@ -7,7 +7,7 @@ import type { Market } from '@/features/orderbook/types';
 import { resolveLocale } from '@/lib/i18n/config';
 import type { Venue } from '../ruleVenues';
 
-/** Small pieces shared by the classification-rule editor, its copy panel and the rules list. */
+/** Small pieces shared by the settings panes: tags, venue names and the inline dropdown. */
 
 /** Venue names for sentences: "Binance Spot", and "A, B and C" (or "5 venues" past three). */
 export function useVenueText() {
@@ -24,7 +24,7 @@ export function useVenueText() {
   return { name, names };
 }
 
-const TAG = 'flex-none rounded border px-[5px] py-px font-mono text-[9px] tracking-[0.08em]';
+const TAG = 'flex-none rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.08em]';
 
 export function MarketTag({ market, className = '' }: { market: Market; className?: string }) {
   const badge = marketBadge(market);
@@ -154,7 +154,7 @@ export function Dropdown({
         <div
           ref={menuRef}
           className={`absolute top-[calc(100%+5px)] z-10 box-border overflow-y-auto rounded-[10px] border
-                      border-border-input bg-surface p-[5px] shadow-[var(--shadow-card)] scrollbar-slim
+                      border-border-input bg-popover p-[5px] shadow-[var(--shadow-card)] scrollbar-slim
                       ${menuClassName}`}
         >
           {children}
@@ -181,7 +181,7 @@ export function DropdownOption({
       aria-pressed={selected}
       disabled={disabled}
       onClick={onPick}
-      className={`flex w-full items-center gap-[9px] rounded-md px-[9px] py-2 text-left text-[13px]
+      className={`flex w-full items-center gap-[9px] rounded-md px-[9px] py-2 text-left text-[14px]
                   outline-none focus-visible:bg-white/[0.09] ${
                     disabled
                       ? 'cursor-default text-text-muted'

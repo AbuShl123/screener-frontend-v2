@@ -22,7 +22,7 @@ import { AccentTag, Dropdown, DropdownOption, ExchangeName, MarketTag, useVenueT
  * panel for a ticker with no other venue.
  */
 
-const ROW_GRID = 'grid grid-cols-[minmax(0,1fr)_60px_60px_26px] items-center gap-1.5';
+const ROW_GRID = 'grid grid-cols-[minmax(0,1fr)_68px_68px_26px] items-center gap-1.5';
 
 interface RuleCopyPanelProps {
   state: EditorState;
@@ -108,7 +108,7 @@ export function RuleCopyPanel({
               <AccentTag>{t('rules.custom')}</AccentTag>
             )}
             {disabled && (
-              <span className="flex-none text-[11px] text-text-muted">{t('rules.notListed')}</span>
+              <span className="flex-none text-[12px] text-text-muted">{t('rules.notListed')}</span>
             )}
           </DropdownOption>
         );
@@ -190,8 +190,8 @@ export function RuleCopyPanel({
   const shownRows: (CopyRow | null)[] = adding ? [...rows, null] : [...rows];
 
   return (
-    <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 bg-input px-4 pt-3.5 pb-4">
-      <h4 className="flex min-h-5 items-center text-[13px] font-semibold text-text">
+    <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 bg-raised px-4 pt-3.5 pb-4">
+      <h4 className="flex min-h-5 items-center text-[14px] font-semibold text-text">
         {t('rules.copy.heading')}
       </h4>
 
@@ -201,13 +201,13 @@ export function RuleCopyPanel({
                      px-3 py-2"
         >
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-[13px] font-medium text-text-strong">{t('rules.copy.all')}</span>
-            <span className="font-mono text-[11px] text-text-secondary">{allText}</span>
+            <span className="text-[14px] font-medium text-text-strong">{t('rules.copy.all')}</span>
+            <span className="font-mono text-[12px] text-text-secondary">{allText}</span>
           </span>
           <button
             type="button"
             onClick={() => onChange({ copyAll: false })}
-            className="flex-none cursor-pointer rounded-lg px-2 py-1.5 text-[12px] text-accent
+            className="flex-none cursor-pointer rounded-lg px-2 py-1.5 text-[13px] text-accent
                        transition-colors hover:bg-accent/[0.12]"
           >
             {t('rules.copy.choose')}
@@ -217,7 +217,7 @@ export function RuleCopyPanel({
         <>
           {shownRows.length > 0 ? (
             <div className={`${ROW_GRID} min-h-5`}>
-              <span className="font-mono text-[9px] tracking-[0.1em] text-text-muted">
+              <span className="font-mono text-[11px] tracking-[0.1em] text-text-muted">
                 {t('rules.copy.exchangeCol')}
               </span>
               {MARKETS.map((m) => (
@@ -227,7 +227,7 @@ export function RuleCopyPanel({
               ))}
             </div>
           ) : (
-            <p className="text-[12px] leading-normal text-text-secondary">
+            <p className="text-[13px] leading-normal text-text-secondary">
               {t('rules.copy.hint', { venue: venueText.name(source) })}
             </p>
           )}
@@ -249,7 +249,7 @@ export function RuleCopyPanel({
                   }
                   wrapperClassName="relative min-w-0"
                   triggerClassName={`flex h-[35px] w-full cursor-pointer items-center gap-2 rounded-lg border bg-bg
-                                     pr-[9px] pl-2.5 text-left text-[13px] transition-colors ${
+                                     pr-[9px] pl-2.5 text-left text-[14px] transition-colors ${
                                        open ? 'border-accent' : 'border-border-input hover:border-text-muted'
                                      } ${row ? 'text-text-strong' : 'text-text-muted'}`}
                   menuClassName="left-0 max-h-[232px] w-[230px]"
@@ -292,7 +292,7 @@ export function RuleCopyPanel({
                   setAdding(true);
                   setMenu(rows.length);
                 }}
-                className="cursor-pointer rounded-lg border border-accent/45 px-[13px] py-[7px] text-[12px]
+                className="cursor-pointer rounded-lg border border-accent/45 px-[13px] py-[7px] text-[13px]
                            text-accent transition-colors hover:bg-accent/10"
               >
                 {t('rules.copy.add')}
@@ -307,7 +307,7 @@ export function RuleCopyPanel({
                   setMenu(null);
                   onChange({ copyAll: true });
                 }}
-                className="cursor-pointer rounded-lg border border-border-input px-[13px] py-[7px] text-[12px]
+                className="cursor-pointer rounded-lg border border-border-input px-[13px] py-[7px] text-[13px]
                            text-text-secondary transition-colors hover:bg-white/5 hover:text-text-strong"
               >
                 {t('rules.copy.toAll')}
@@ -332,7 +332,7 @@ function CellText({
   return (
     <span
       title={title}
-      className={`flex h-[35px] items-center justify-center text-center text-[12px] leading-tight ${
+      className={`flex h-[35px] items-center justify-center text-center text-[13px] leading-tight ${
         accent ? 'text-accent' : 'text-text-muted'
       }`}
     >

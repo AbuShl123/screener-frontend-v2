@@ -14,7 +14,7 @@ import { MutedVenues } from './MutedVenues';
  */
 export function NotificationsSettings({ open }: { open: boolean }) {
   return (
-    <div className="flex flex-col gap-[26px]">
+    <div className="flex flex-col gap-8">
       <MinimumTierControl />
       <div className="h-px shrink-0 bg-border-subtle" />
       <MutedTickers open={open} />

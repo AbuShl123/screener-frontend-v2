@@ -128,7 +128,10 @@ Tailwind CSS **v4** (via the `@tailwindcss/vite` plugin), configured entirely in
 block of CSS custom properties. **Use the semantic token classes, not raw hex/Tailwind palette
 colors** — e.g. `bg-surface`, `text-text-secondary`, `border-border-subtle`, `text-accent`,
 `text-bid`, `text-danger`. Fonts are `font-sans` (IBM Plex Sans) and `font-mono` (IBM Plex Mono);
-the order book / numeric data uses mono. It's a dark theme; there is no light mode. Styling is
+the order book / numeric data uses mono. It's a dark theme; there is no light mode.
+The Settings modal re-scopes the same tokens to a lighter slate palette (`.settings-modal` in
+`index.css`), so its components keep using the plain token classes, with `bg-raised` for cards and
+`bg-popover` for floating menus. Styling is
 Tailwind utility classes inline in JSX — no CSS modules, no styled-components.
 
 ## Architecture
@@ -418,9 +421,7 @@ Flow/UX rationale and the negative-path table (cancelled payment, lost tab, retr
 Two independent concerns share this module, surfaced in two places with the same components:
 `SettingsModal` (opened from the dashboard header; below `md` its nav rail becomes a tab strip
 above the content) and the routed `pages/SettingsPage.tsx` (`/account/settings`, inside
-`AccountLayout`, which remaps two color tokens for its card depth). The mute lists switch
-row layout per list width with a CSS container query (`@container` / `@xs`), so all rows of a
-list change together:
+`AccountLayout`, which remaps a few color tokens for its card depth):
 
 - **Classification rules** — per-`(exchange, market, symbol)` CRUD over the tier thresholds that
   decide which order book levels get highlighted; an exchange + market pair is a **venue**

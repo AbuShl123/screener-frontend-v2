@@ -50,15 +50,15 @@ export function CustomRulesList({
 
   if (groups.length === 0) {
     return (
-      <div className="rounded-[10px] border border-dashed border-border-subtle px-[13px] py-4
-                      text-center font-mono text-[12px] tracking-[0.03em] text-text-dim">
+      <div className="rounded-[10px] border border-dashed border-border-input px-[13px] py-4
+                      text-center font-mono text-[13px] tracking-[0.03em] text-text-dim">
         {t('rules.yourRules.empty')}
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-[10px] border border-border-subtle bg-input">
+    <div className="overflow-hidden rounded-[10px] border border-border bg-raised">
       {groups.map((group) => {
         const { symbol, venues } = group;
         const listed = listedVenues(symbol);
@@ -74,18 +74,18 @@ export function CustomRulesList({
         return (
           <div
             key={`${symbol}|${venues.map((v) => v.key).join()}`}
-            className="flex flex-wrap items-center gap-2.5 border-b border-border-subtle px-[13px] py-[11px] last:border-b-0"
+            className="flex flex-wrap items-center gap-2.5 border-b border-border-subtle px-4 py-3.5 last:border-b-0"
           >
             <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-2">
               <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="font-mono text-[13px] tracking-[0.02em] text-text-strong">
+                <span className="font-mono text-[14px] tracking-[0.02em] text-text-strong">
                   {fmtSymbol(symbol)}
                 </span>
-                <span className="font-mono text-[11px] tracking-[0.02em] text-text-muted">
+                <span className="font-mono text-[12px] tracking-[0.02em] text-text-muted">
                   {ruleSummary(group.tiers)}
                 </span>
               </span>
-              <span className="flex flex-wrap gap-x-4 gap-y-1.5 text-[12px] text-text-secondary">
+              <span className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-text-secondary">
                 {coversAll
                   ? t('rules.list.allExchanges')
                   : exchanges.map((exchange) => {
@@ -112,7 +112,7 @@ export function CustomRulesList({
               onClick={() => onEdit(symbol, editable)}
               disabled={busy || editable.length === 0}
               title={t('rules.list.editTitle', { names })}
-              className="shrink-0 cursor-pointer rounded-lg border border-accent/45 px-3.5 py-1.5 text-[12px] text-accent
+              className="shrink-0 cursor-pointer rounded-lg border border-accent/45 px-3.5 py-1.5 text-[13px] text-accent
                          transition-colors hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t('rules.list.edit')}
@@ -122,8 +122,9 @@ export function CustomRulesList({
               onClick={() => onRevert(group)}
               disabled={busy}
               title={t('rules.list.revertTitle', { names })}
-              className="shrink-0 cursor-pointer rounded-lg border border-danger/45 px-3.5 py-1.5 text-[12px] text-danger
-                         transition-colors hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
+              className="shrink-0 cursor-pointer rounded-lg border border-border-input px-3.5 py-1.5 text-[13px]
+                         text-text-secondary transition-colors enabled:hover:bg-danger/[0.14]
+                         enabled:hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isReverting(group) ? t('rules.list.reverting') : t('rules.list.revert')}
             </button>
