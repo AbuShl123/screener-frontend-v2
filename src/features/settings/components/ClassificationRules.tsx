@@ -92,7 +92,7 @@ export function ClassificationRules({ open }: { open: boolean }) {
   const customTiers = (symbol: string, { exchange, market }: Venue) =>
     customMap.get(ruleKey({ exchange, market, symbol }));
   const tiersFor = (symbol: string, venue: Venue): TierThreshold[] =>
-    customTiers(symbol, venue) ?? (defaults ? defaultTiersFor(defaults, symbol) : []);
+    customTiers(symbol, venue) ?? (defaults ? defaultTiersFor(defaults, venue.exchange, symbol) : []);
 
   const searchText = query.trim().toUpperCase().replace('/', '');
   const results: [string, Venue[]][] = !venueIndex
@@ -183,11 +183,15 @@ export function ClassificationRules({ open }: { open: boolean }) {
     if (!editor || !defaults) return;
     clearErrors();
     const { symbol, source, rows: submitted } = editor;
-    // Values equal to the default drop the override instead of storing a copy of it.
-    const toDefault =
-      tiersSignature(tiers) === tiersSignature(defaultTiersFor(defaults, symbol));
+    // Values equal to a venue's default drop its override instead of storing a copy of it. Defaults
+    // differ between exchanges, so one save can store the rule on some venues and drop it on others.
+    const signature = tiersSignature(tiers);
+    const isDefault = (v: Venue) =>
+      tiersSignature(defaultTiersFor(defaults, v.exchange, symbol)) === signature;
+    const saved = venues.filter((v) => !isDefault(v));
+    const toDefault = venues.filter(isDefault);
     saveRules.mutate(
-      { targets: toTargets(symbol, venues), tiers: toDefault ? null : tiers },
+      { put: { targets: toTargets(symbol, saved), tiers }, reset: toTargets(symbol, toDefault) },
       {
         onSuccess: () =>
           setEditor((cur) => {
@@ -197,7 +201,7 @@ export function ClassificationRules({ open }: { open: boolean }) {
               ...cur,
               rows: untouched ? toEditorRows(tiers) : cur.rows,
               loaded: venues.map((v) => v.key),
-              notice: { kind: toDefault ? 'default' : 'saved', venues },
+              notice: { saved, toDefault },
               pending: untouched ? null : cur.pending,
             };
           }),
@@ -211,7 +215,7 @@ export function ClassificationRules({ open }: { open: boolean }) {
     clearErrors();
     const submitted = editor?.rows;
     mutation.mutate(
-      { targets: toTargets(symbol, venues), tiers: null },
+      { reset: toTargets(symbol, venues) },
       {
         onSuccess: () =>
           setEditor((cur) => {
@@ -221,8 +225,11 @@ export function ClassificationRules({ open }: { open: boolean }) {
               cur.rows === submitted && venues.some((v) => v.key === cur.source.key);
             return {
               ...cur,
-              notice: { kind: 'default', venues },
-              ...(reload && { rows: toEditorRows(defaultTiersFor(defaults, symbol)), pending: null }),
+              notice: { saved: [], toDefault: venues },
+              ...(reload && {
+                rows: toEditorRows(defaultTiersFor(defaults, cur.source.exchange, symbol)),
+                pending: null,
+              }),
             };
           }),
       },
@@ -233,7 +240,7 @@ export function ClassificationRules({ open }: { open: boolean }) {
     const first = toTargets(group.symbol, group.venues.slice(0, 1))[0];
     return (
       revertGroup.isPending &&
-      !!revertGroup.variables?.targets.some((target) => ruleKey(target) === ruleKey(first))
+      !!revertGroup.variables?.reset.some((target) => ruleKey(target) === ruleKey(first))
     );
   };
 

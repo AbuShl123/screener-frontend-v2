@@ -138,14 +138,22 @@ export function RuleEditor({
           : t('rules.editor.saveError');
       lines.push({ text, className: 'text-danger-text' });
     } else if (notice) {
-      const values = { count: notice.venues.length, names: venueText.names(notice.venues) };
-      lines.push({
-        text:
-          notice.kind === 'saved'
-            ? t('rules.editor.saved', values)
-            : t('rules.editor.nowDefault', values),
-        className: 'text-bid',
+      const values = (venues: readonly Venue[]) => ({
+        count: venues.length,
+        names: venueText.names(venues),
       });
+      if (notice.saved.length > 0) {
+        lines.push({
+          text: t('rules.editor.saved', values(notice.saved)),
+          className: 'text-bid',
+        });
+      }
+      if (notice.toDefault.length > 0) {
+        lines.push({
+          text: t('rules.editor.nowDefault', values(notice.toDefault)),
+          className: 'text-bid',
+        });
+      }
     }
     if (replaced.length > 0) {
       lines.push({

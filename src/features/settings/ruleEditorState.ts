@@ -24,6 +24,12 @@ export type EditorAction =
   /** Reset a "Your custom rules" row that includes the venue being edited. */
   | { type: 'revert'; group: RuleGroup };
 
+/** Venues of the last write, by what they follow now. One save can do both. */
+export interface WriteNotice {
+  saved: readonly Venue[];
+  toDefault: readonly Venue[];
+}
+
 export interface EditorState {
   symbol: string;
   source: Venue;
@@ -35,8 +41,8 @@ export interface EditorState {
   copyAll: boolean;
   /** Venue keys the open rule was loaded from or last saved to. */
   loaded: readonly string[];
-  /** Result line of the last write, until the next edit. */
-  notice: { kind: 'saved' | 'default'; venues: readonly Venue[] } | null;
+  /** Result of the last write, until the next edit. */
+  notice: WriteNotice | null;
   pending: EditorAction | null;
 }
 

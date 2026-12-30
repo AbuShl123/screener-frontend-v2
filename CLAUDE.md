@@ -429,11 +429,12 @@ above the content) and the routed `pages/SettingsPage.tsx` (`/account/settings`,
   `ruleEditorState.ts`) and all writes; `RuleEditor.tsx` edits ONE venue, `RuleCopyPanel.tsx`
   ("Copy to…") picks other venues that get the same numbers on save, and `CustomRulesList.tsx`
   groups a ticker's venues with identical thresholds (`tiersSignature`) into one row. Saving
-  values equal to the default sends a `DELETE` instead of storing a copy. Which venues a ticker has
+  values equal to a venue's default sends a `DELETE` for it instead of storing a copy; defaults
+  differ per exchange (`defaultTiersFor`), so one save can send both a `PUT` and a `DELETE`. Which venues a ticker has
   comes from `GET /api/tickers` only (the registry gives order, labels and "no such market"); a
   rule on a delisted venue stays listed but can only be reverted. Server-backed via `api.ts`
   (`GET /api/rules/default`, `GET/PUT/DELETE /api/rules`), read/written through `queries.ts`
-  (`useWriteRules`: `tiers: null` = delete) — a conventional CRUD screen, not the real-time
+  (`useWriteRules`: `put` and/or `reset` targets) — a conventional CRUD screen, not the real-time
   pattern. `rulesValidation.ts` mirrors the backend's per-tier checks client-side so bad input gets
   instant feedback instead of a round-tripped `400`. Requires an active subscription (a JSON-body
   403 gate, distinct from the empty-body auth 403 — see `UpgradeNote.tsx`). Domain model and

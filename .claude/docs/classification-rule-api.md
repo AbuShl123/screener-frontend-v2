@@ -17,10 +17,27 @@ A custom rule used to target `(symbol, market)` and apply on every exchange. It 
 | A symbol had to be tracked on any exchange | It must be tracked on **that** exchange and market |
 | One rule covered every exchange | One target per exchange. See [Apply to all exchanges, and copy](#apply-to-all-exchanges-and-copy). |
 
-`GET /api/rules/default`, the tier format, tier validation and the 200-target limit are unchanged.
+The tier format, tier validation and the 200-target limit are unchanged. `GET /api/rules/default` has
+since changed too: see the next section.
 
 **Rules saved before the release** move to `BINANCE`. The few whose symbol Binance doesn't list move
 to the exchanges that do. On every other exchange those tickers return to the default rule.
+
+### Default thresholds per exchange
+
+> **Status**: implemented 2026-12-30, not deployed yet.
+
+The default thresholds used to be the same on every exchange. Now each exchange has its own two
+tables, and Aster's standard-ticker table differs from the others.
+
+- `GET /api/rules/default` has a new field, `exchanges`, with both tables per exchange. Read the
+  defaults from there.
+- The top-level `normalTiers` and `highLiquidityTiers` are **deprecated**. They hold the tables of
+  Binance, MEXC and Bybit, so they are wrong for Aster, and they will be removed once the frontend
+  reads `exchanges`.
+- A client that drops an override when its values equal the default must compare with the default of
+  **that target's exchange**. One save to several exchanges can need a `PUT` for some targets and a
+  `DELETE` for others.
 
 ---
 
@@ -72,11 +89,11 @@ classification), not Tier 1.
 
 ## The Default Classification Rule
 
-The backend ships with a global default rule used for all tickers that the user has **not**
-customised. It has two sub-tables. The live values can always be fetched from
-`GET /api/rules/default` (see below).
+The backend ships with default thresholds used for all tickers that the user has **not**
+customised. Each exchange has two tables: one for standard and one for high-liquidity tickers. The
+live values can always be fetched from `GET /api/rules/default` (see below).
 
-**Standard tickers** (default thresholds):
+**Standard tickers** on Binance, MEXC and Bybit:
 
 | Tier | Min Notional (USD) | Max Distance from Mid |
 |------|-------------------|-----------------------|
@@ -85,7 +102,17 @@ customised. It has two sub-tables. The live values can always be fetched from
 | 2    | $500,000          | 1.0% (`0.01`)         |
 | 1    | $200,000          | 0.5% (`0.005`)        |
 
-**High-liquidity tickers** (BTCUSDT, ETHUSDT, SOLUSDT — deeper books, so tighter thresholds):
+**Standard tickers** on Aster:
+
+| Tier | Min Notional (USD) | Max Distance from Mid |
+|------|-------------------|-----------------------|
+| 4    | $200,000          | 5.0% (`0.05`)         |
+| 3    | $100,000          | 2.0% (`0.02`)         |
+| 2    | $50,000           | 1.0% (`0.01`)         |
+| 1    | $30,000           | 0.25% (`0.0025`)      |
+
+**High-liquidity tickers** (BTCUSDT, ETHUSDT, SOLUSDT — deeper books, so tighter thresholds), on
+every exchange:
 
 | Tier | Min Notional (USD) | Max Distance from Mid  |
 |------|-------------------|------------------------|
@@ -95,7 +122,7 @@ customised. It has two sub-tables. The live values can always be fetched from
 | 1    | $3,000,000        | 0.25% (`0.0025`)       |
 
 A user's custom rule **overrides** the default entirely for one `(exchange, market, symbol)`. Books
-without a custom rule always use the default, which is the same on every exchange.
+without a custom rule always use the default of their exchange.
 
 ---
 
@@ -195,8 +222,8 @@ the rule picker from it) is in [`ticker-list-api.md`](./ticker-list-api.md).
 
 ### `GET /api/rules/default`
 
-Returns the **server's default classification rule** — the two threshold tables and the list of
-symbols that use the high-liquidity table. Requires a valid JWT (see [Authentication](#authentication))
+Returns the **server's default thresholds** — two tables per exchange and the list of
+symbols that use the high-liquidity one. Requires a valid JWT (see [Authentication](#authentication))
 but **not** an active subscription (see [Access Requirement](#access-requirement-active-subscription)) —
 any logged-in user can view this, including a lapsed one. Use this to display the default
 thresholds in the UI so the user understands what they are overriding.
@@ -207,31 +234,53 @@ thresholds in the UI so the user understands what they are overriding.
 
 ```json
 {
-  "normalTiers": [
-    { "tier": 4, "minNotional": 10000000, "maxDistance": 0.05   },
-    { "tier": 3, "minNotional": 1000000,  "maxDistance": 0.02   },
-    { "tier": 2, "minNotional": 500000,   "maxDistance": 0.01   },
-    { "tier": 1, "minNotional": 200000,   "maxDistance": 0.005  }
-  ],
   "highLiquiditySymbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT"],
-  "highLiquidityTiers": [
-    { "tier": 4, "minNotional": 100000000, "maxDistance": 0.025  },
-    { "tier": 3, "minNotional": 30000000,  "maxDistance": 0.01   },
-    { "tier": 2, "minNotional": 10000000,  "maxDistance": 0.005  },
-    { "tier": 1, "minNotional": 3000000,   "maxDistance": 0.0025 }
-  ]
+  "exchanges": {
+    "BINANCE": {
+      "normalTiers": [
+        { "tier": 4, "minNotional": 10000000, "maxDistance": 0.05   },
+        { "tier": 3, "minNotional": 1000000,  "maxDistance": 0.02   },
+        { "tier": 2, "minNotional": 500000,   "maxDistance": 0.01   },
+        { "tier": 1, "minNotional": 200000,   "maxDistance": 0.005  }
+      ],
+      "highLiquidityTiers": [
+        { "tier": 4, "minNotional": 100000000, "maxDistance": 0.025  },
+        { "tier": 3, "minNotional": 30000000,  "maxDistance": 0.01   },
+        { "tier": 2, "minNotional": 10000000,  "maxDistance": 0.005  },
+        { "tier": 1, "minNotional": 3000000,   "maxDistance": 0.0025 }
+      ]
+    },
+    "MEXC":  { "normalTiers": [ ... ], "highLiquidityTiers": [ ... ] },
+    "BYBIT": { "normalTiers": [ ... ], "highLiquidityTiers": [ ... ] },
+    "ASTER": {
+      "normalTiers": [
+        { "tier": 4, "minNotional": 200000, "maxDistance": 0.05   },
+        { "tier": 3, "minNotional": 100000, "maxDistance": 0.02   },
+        { "tier": 2, "minNotional": 50000,  "maxDistance": 0.01   },
+        { "tier": 1, "minNotional": 30000,  "maxDistance": 0.0025 }
+      ],
+      "highLiquidityTiers": [ ... ]
+    }
+  },
+  "normalTiers": [ ... ],
+  "highLiquidityTiers": [ ... ]
 }
 ```
 
 **Field meanings**:
-- `normalTiers` — tier thresholds that apply to all tickers **not** in `highLiquiditySymbols`
-- `highLiquiditySymbols` — symbols that use the tighter `highLiquidityTiers` table
-- `highLiquidityTiers` — tier thresholds for the high-liquidity symbols (tighter notional and
+- `highLiquiditySymbols` — symbols that use the `highLiquidityTiers` table, on every exchange
+- `exchanges` — the tables per exchange `id`. Has every exchange the backend supports, including
+  ones that are currently disabled
+- `exchanges.<id>.normalTiers` — tier thresholds that apply to all tickers **not** in
+  `highLiquiditySymbols`
+- `exchanges.<id>.highLiquidityTiers` — tier thresholds for the high-liquidity symbols (tighter notional and
   distance requirements because those books are deeper and spreads are tighter)
 - `tier` — integer 1–4
 - `minNotional` — minimum USD notional (`price × quantity`) a level must have to match this tier
 - `maxDistance` — maximum fractional distance from mid-price a level must be within to match this
   tier (`0.05` = 5%)
+- top-level `normalTiers`, `highLiquidityTiers` — **deprecated**, see
+  [Default thresholds per exchange](#default-thresholds-per-exchange)
 
 ---
 
@@ -534,5 +583,5 @@ All `4xx` errors return a JSON body:
   to populate the ticker picker and to check that a venue lists a symbol before submission
   (see [`ticker-list-api.md`](./ticker-list-api.md)).
 - **Showing default thresholds**: call `GET /api/rules/default` once on load and display the
-  relevant table (normal or high-liquidity) alongside the custom-rule form so the user can see
+  relevant table (the book's exchange, then normal or high-liquidity) alongside the custom-rule form so the user can see
   what they are overriding.

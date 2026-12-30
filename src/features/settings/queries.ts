@@ -72,9 +72,17 @@ export function useCustomRules(enabled: boolean) {
   });
 }
 
+export interface RuleWrite {
+  put?: { targets: RuleTarget[]; tiers: TierThreshold[] };
+  reset: RuleTarget[];
+}
+
 /**
- * Write one set of thresholds to one or more books, in a single all-or-nothing request:
- * `tiers` set → `PUT` (create/replace), `tiers: null` → `DELETE` (back to the default rule).
+ * Write classification rules: `put` gives its targets one set of thresholds (`PUT`), `reset` puts
+ * its targets back on the default rule (`DELETE`). Each is one all-or-nothing request.
+ *
+ * With both, the `PUT` goes first and the `DELETE` can still fail after it. Both are idempotent, so
+ * saving again finishes the job, and an error refetches the list to show what was written.
  *
  * On success the cached list is updated directly — the server accepted exactly these targets —
  * so the UI never shows the old rule while the confirming refetch runs. A `400` can mean our
@@ -83,25 +91,30 @@ export function useCustomRules(enabled: boolean) {
 export function useWriteRules() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ targets, tiers }: { targets: RuleTarget[]; tiers: TierThreshold[] | null }) =>
-      withAuth((t) =>
-        tiers
-          ? api.putRules(t, { assignments: [{ rule: { tiers }, targets }] })
-          : api.deleteRules(t, { targets }),
-      ),
-    onSuccess: (_data, { targets, tiers }) => {
-      const written = new Set(targets.map(ruleKey));
+    mutationFn: async ({ put, reset }: RuleWrite) => {
+      if (put && put.targets.length > 0) {
+        const { tiers, targets } = put;
+        await withAuth((t) => api.putRules(t, { assignments: [{ rule: { tiers }, targets }] }));
+      }
+      if (reset.length > 0) await withAuth((t) => api.deleteRules(t, { targets: reset }));
+    },
+    onSuccess: (_data, { put, reset }) => {
+      const saved = put ? put.targets.map((target) => ({ ...target, tiers: put.tiers })) : [];
+      const written = new Set([...saved, ...reset].map(ruleKey));
       qc.setQueryData<CustomRule[]>(
         rulesKeys.custom,
         (old) =>
           old && [
             ...old.filter((r) => !written.has(ruleKey(r))),
-            ...(tiers ? targets.map((target) => ({ ...target, tiers })) : []),
+            ...saved,
           ],
       );
       void qc.invalidateQueries({ queryKey: rulesKeys.custom });
     },
-    onError: (err) => {
+    onError: (err, { put, reset }) => {
+      if (put && put.targets.length > 0 && reset.length > 0) {
+        void qc.invalidateQueries({ queryKey: rulesKeys.custom });
+      }
       if (err instanceof ApiError && err.status === 400) {
         void qc.invalidateQueries({ queryKey: settingsKeys.tickers });
       }

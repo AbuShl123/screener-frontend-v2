@@ -1,3 +1,4 @@
+import type { Exchange } from '@/features/orderbook/exchanges';
 import type { DefaultRule, TierThreshold } from './schemas';
 
 /**
@@ -100,6 +101,16 @@ export function tiersSignature(tiers: readonly TierThreshold[]): string {
 export const isHighLiquidity = (def: DefaultRule, symbol: string): boolean =>
   def.highLiquiditySymbols.includes(symbol);
 
-/** The default thresholds a symbol follows without a custom rule (the same on every exchange). */
-export const defaultTiersFor = (def: DefaultRule, symbol: string): TierThreshold[] =>
-  isHighLiquidity(def, symbol) ? def.highLiquidityTiers : def.normalTiers;
+/**
+ * The default thresholds a symbol follows on an exchange without a custom rule. Empty only for an
+ * exchange the cached defaults don't have, which the backend added after they were fetched.
+ */
+export function defaultTiersFor(
+  def: DefaultRule,
+  exchange: Exchange,
+  symbol: string,
+): TierThreshold[] {
+  const tables = def.exchanges[exchange];
+  if (!tables) return [];
+  return isHighLiquidity(def, symbol) ? tables.highLiquidityTiers : tables.normalTiers;
+}
