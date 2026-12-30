@@ -26,13 +26,14 @@ to the exchanges that do. On every other exchange those tickers return to the de
 > **Status**: implemented 2026-12-30, not deployed yet.
 
 The default thresholds used to be the same on every exchange. Now each exchange has its own two
-tables, and Aster's standard-ticker table differs from the others.
+tables and its own list of high-liquidity symbols. Aster's standard-ticker table differs from the
+others, and its high-liquidity list is longer.
 
-- `GET /api/rules/default` has a new field, `exchanges`, with both tables per exchange. Read the
-  defaults from there.
-- The top-level `normalTiers` and `highLiquidityTiers` are **deprecated**. They hold the tables of
-  Binance, MEXC and Bybit, so they are wrong for Aster, and they will be removed once the frontend
-  reads `exchanges`.
+- `GET /api/rules/default` has a new field, `exchanges`, with both tables and the symbol list per
+  exchange. Read the defaults from there.
+- The top-level `highLiquiditySymbols`, `normalTiers` and `highLiquidityTiers` are **deprecated**.
+  They hold the values of Binance, MEXC and Bybit, so they are wrong for Aster, and they will be
+  removed once the frontend reads `exchanges`.
 - A client that drops an override when its values equal the default must compare with the default of
   **that target's exchange**. One save to several exchanges can need a `PUT` for some targets and a
   `DELETE` for others.
@@ -109,8 +110,11 @@ live values can always be fetched from `GET /api/rules/default` (see below).
 | 2    | $50,000           | 1.0% (`0.01`)         |
 | 1    | $30,000           | 0.25% (`0.0025`)      |
 
-**High-liquidity tickers** (BTCUSDT, ETHUSDT, SOLUSDT — deeper books, so tighter thresholds), on
-every exchange:
+**High-liquidity tickers** (deeper books, so tighter thresholds). The table is the same on every
+exchange, the symbols are not:
+
+- Binance, MEXC and Bybit: BTCUSDT, ETHUSDT, SOLUSDT
+- Aster: the same three, plus XRPUSDT, HYPEUSDT, DOGEUSDT, ZECUSDT, BNBUSDT, ADAUSDT, UNIUSDT, ENAUSDT
 
 | Tier | Min Notional (USD) | Max Distance from Mid  |
 |------|-------------------|------------------------|
@@ -220,8 +224,8 @@ the rule picker from it) is in [`ticker-list-api.md`](./ticker-list-api.md).
 
 ### `GET /api/rules/default`
 
-Returns the **server's default thresholds** — two tables per exchange and the list of
-symbols that use the high-liquidity one. Requires a valid JWT (see [Authentication](#authentication))
+Returns the **server's default thresholds** — two tables per exchange, and the
+symbols that use its high-liquidity one. Requires a valid JWT (see [Authentication](#authentication))
 but **not** an active subscription (see [Access Requirement](#access-requirement-active-subscription)) —
 any logged-in user can view this, including a lapsed one. Use this to display the default
 thresholds in the UI so the user understands what they are overriding.
@@ -235,6 +239,7 @@ thresholds in the UI so the user understands what they are overriding.
   "highLiquiditySymbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT"],
   "exchanges": {
     "BINANCE": {
+      "highLiquiditySymbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT"],
       "normalTiers": [
         { "tier": 4, "minNotional": 10000000, "maxDistance": 0.05   },
         { "tier": 3, "minNotional": 1000000,  "maxDistance": 0.02   },
@@ -248,9 +253,10 @@ thresholds in the UI so the user understands what they are overriding.
         { "tier": 1, "minNotional": 3000000,   "maxDistance": 0.0025 }
       ]
     },
-    "MEXC":  { "normalTiers": [ ... ], "highLiquidityTiers": [ ... ] },
-    "BYBIT": { "normalTiers": [ ... ], "highLiquidityTiers": [ ... ] },
+    "MEXC":  { "highLiquiditySymbols": [ ... ], "normalTiers": [ ... ], "highLiquidityTiers": [ ... ] },
+    "BYBIT": { "highLiquiditySymbols": [ ... ], "normalTiers": [ ... ], "highLiquidityTiers": [ ... ] },
     "ASTER": {
+      "highLiquiditySymbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "HYPEUSDT", "DOGEUSDT", "ZECUSDT", "BNBUSDT", "ADAUSDT", "UNIUSDT", "ENAUSDT"],
       "normalTiers": [
         { "tier": 4, "minNotional": 200000, "maxDistance": 0.05   },
         { "tier": 3, "minNotional": 100000, "maxDistance": 0.02   },
@@ -266,18 +272,19 @@ thresholds in the UI so the user understands what they are overriding.
 ```
 
 **Field meanings**:
-- `highLiquiditySymbols` — symbols that use the `highLiquidityTiers` table, on every exchange
-- `exchanges` — the tables per exchange `id`. Has every exchange the backend supports, including
+- `exchanges` — the defaults per exchange `id`. Has every exchange the backend supports, including
   ones that are currently disabled
-- `exchanges.<id>.normalTiers` — tier thresholds that apply to all tickers **not** in
-  `highLiquiditySymbols`
+- `exchanges.<id>.highLiquiditySymbols` — symbols that use the `highLiquidityTiers` table on this
+  exchange
+- `exchanges.<id>.normalTiers` — tier thresholds that apply to all tickers **not** in this
+  exchange's `highLiquiditySymbols`
 - `exchanges.<id>.highLiquidityTiers` — tier thresholds for the high-liquidity symbols (tighter notional and
   distance requirements because those books are deeper and spreads are tighter)
 - `tier` — integer 1–4
 - `minNotional` — minimum USD notional (`price × quantity`) a level must have to match this tier
 - `maxDistance` — maximum fractional distance from mid-price a level must be within to match this
   tier (`0.05` = 5%)
-- top-level `normalTiers`, `highLiquidityTiers` — **deprecated**, see
+- top-level `highLiquiditySymbols`, `normalTiers`, `highLiquidityTiers` — **deprecated**, see
   [Default thresholds per exchange](#default-thresholds-per-exchange)
 
 ---

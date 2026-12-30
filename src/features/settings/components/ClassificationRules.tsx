@@ -346,7 +346,7 @@ export function ClassificationRules({ open }: { open: boolean }) {
           ref={editorRef}
           state={editor}
           listed={listedFor(editor.symbol)}
-          highLiquidity={isHighLiquidity(defaults, editor.symbol)}
+          highLiquidity={isHighLiquidity(defaults, editor.source.exchange, editor.symbol)}
           isCustom={(v) => customTiers(editor.symbol, v) !== undefined}
           tiersFor={(v) => tiersFor(editor.symbol, v)}
           busy={busy}

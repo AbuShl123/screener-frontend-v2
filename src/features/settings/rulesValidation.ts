@@ -98,8 +98,9 @@ export function tiersSignature(tiers: readonly TierThreshold[]): string {
     .join('|');
 }
 
-export const isHighLiquidity = (def: DefaultRule, symbol: string): boolean =>
-  def.highLiquiditySymbols.includes(symbol);
+/** Whether a symbol uses the high-liquidity default table on an exchange; each has its own list. */
+export const isHighLiquidity = (def: DefaultRule, exchange: Exchange, symbol: string): boolean =>
+  def.exchanges[exchange]?.highLiquiditySymbols.includes(symbol) ?? false;
 
 /**
  * The default thresholds a symbol follows on an exchange without a custom rule. Empty only for an
@@ -112,5 +113,5 @@ export function defaultTiersFor(
 ): TierThreshold[] {
   const tables = def.exchanges[exchange];
   if (!tables) return [];
-  return isHighLiquidity(def, symbol) ? tables.highLiquidityTiers : tables.normalTiers;
+  return isHighLiquidity(def, exchange, symbol) ? tables.highLiquidityTiers : tables.normalTiers;
 }

@@ -39,12 +39,12 @@ export const tierThresholdSchema = z.object({
   maxDistance: z.number(), // fraction, 0.05 = 5%
 });
 
-/** Each exchange has its own default tables. The deprecated top-level tables are not read. */
+/** Each exchange has its own defaults. The deprecated top-level fields are not read. */
 export const defaultRuleSchema = z.object({
-  highLiquiditySymbols: z.array(z.string()),
   exchanges: z.partialRecord(
     z.string(), // open set, as in `/api/exchanges`
     z.object({
+      highLiquiditySymbols: z.array(z.string()), // use `highLiquidityTiers` on this exchange
       normalTiers: z.array(tierThresholdSchema),
       highLiquidityTiers: z.array(tierThresholdSchema),
     }),
