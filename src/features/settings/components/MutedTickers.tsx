@@ -82,7 +82,7 @@ export function MutedTickers({ open }: { open: boolean }) {
                   onClick={() => (isMuted ? unmute(e.key) : mute(e.key))}
                   title={t(isMuted ? 'notifications.muted.unmute' : 'notifications.muted.mute')}
                   className="group flex w-full cursor-pointer items-center gap-3 border-b border-border-subtle
-                             px-[13px] py-2 text-left transition-colors last:border-b-0 hover:bg-white/[0.06]"
+                             px-[13px] py-2 text-left transition-colors last:border-b-0 hover:bg-overlay/[0.06]"
                 >
                   <SpeakerIcon
                     muted={isMuted}
@@ -142,7 +142,7 @@ export function MutedTickers({ open }: { open: boolean }) {
                   onClick={() => unmute(key)}
                   title={t('notifications.muted.unmute')}
                   className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-full
-                             bg-white/[0.06] text-[13px] leading-none text-text-muted transition-colors
+                             bg-overlay/[0.06] text-[13px] leading-none text-text-muted transition-colors
                              hover:bg-danger/20 hover:text-danger"
                 >
                   ×

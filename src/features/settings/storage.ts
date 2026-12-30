@@ -1,12 +1,12 @@
 /**
  * Thin, synchronous localStorage layer for the notification settings (minimum tier +
- * muted tickers + per-alert-type muted venues). Mirrors [`auth/storage.ts`](../auth/storage.ts): every
- * access is try/catch-guarded so disabled/private-mode storage can never crash boot, and
+ * muted tickers + per-alert-type muted venues) and the dashboard theme. Mirrors
+ * [`auth/storage.ts`](../auth/storage.ts): every access is try/catch-guarded so disabled/private-mode storage can never crash boot, and
  * the store can hydrate synchronously before React mounts (the feed client reads settings
  * via `getState()` on the hot path — see the module plan §3).
  *
  * Settings are device-level, not per-user: they persist across logout/login on the same
- * device, like a theme. No backend endpoint exists for them — they're pure client filters.
+ * device. No backend endpoint exists for them — they're pure client filters.
  */
 
 const KEYS = {
@@ -16,6 +16,7 @@ const KEYS = {
   // when venue mutes were depth-only, so it keeps its name and existing mutes carry over as is.
   mutedVenues: 'screener.settings.mutedVenues',
   mutedTradeVenues: 'screener.settings.mutedTradeVenues', // JSON string[] of venueKey() values
+  theme: 'screener.settings.theme', // Theme
 } as const;
 
 export interface StoredSettings {
@@ -72,5 +73,25 @@ export function saveSettings(s: StoredSettings): void {
     localStorage.setItem(KEYS.mutedTradeVenues, JSON.stringify(s.mutedTradeVenues));
   } catch {
     // Storage unavailable — settings behave as in-memory for this session only.
+  }
+}
+
+export type Theme = 'dark' | 'light';
+
+/** The saved dashboard theme; dark when missing, malformed or unreadable. */
+export function loadTheme(): Theme {
+  try {
+    return localStorage.getItem(KEYS.theme) === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
+
+/** Best-effort write, like `saveSettings`. */
+export function saveTheme(theme: Theme): void {
+  try {
+    localStorage.setItem(KEYS.theme, theme);
+  } catch {
+    // Storage unavailable — the theme lasts for this session only.
   }
 }

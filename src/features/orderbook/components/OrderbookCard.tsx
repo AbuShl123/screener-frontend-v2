@@ -98,9 +98,11 @@ export const OrderbookCard = memo(function OrderbookCard({ bookKey, sizeMode }: 
 
   return (
     <div
-      className="overflow-hidden rounded-[10px] border border-white/15 bg-surface
+      className="overflow-hidden rounded-[10px] border border-overlay/15 bg-surface
+                 shadow-[var(--shadow-panel)] light:border-border
                  transition-colors duration-[120ms] ease-[ease]
                  hover:bg-[color-mix(in_oklab,var(--color-surface),white_4%)]
+                 light:hover:bg-[color-mix(in_oklab,var(--color-surface),white_45%)]
                  [content-visibility:auto]"
       // `containIntrinsicSize`: placeholder size for a never-rendered off-screen card; once it
       // has rendered, `auto` makes the browser reuse its last real size instead. Cards range
@@ -243,7 +245,7 @@ function Row({ level, side, maxNotional, sizeMode }: RowProps) {
   return (
     <div
       className="relative grid grid-cols-[16px_1fr_72px_56px] items-center gap-3 px-4 py-1
-                 hover:bg-white/[0.04]"
+                 hover:bg-overlay/[0.04]"
       onMouseEnter={handleMouseEnter}
     >
       {/* Exchange logo, outside the bar so it stays readable over any tier color. A row
@@ -267,7 +269,7 @@ function Row({ level, side, maxNotional, sizeMode }: RowProps) {
       >
         {level.price.toFixed(priceDecimals(level.price))}
       </span>
-      <span className="relative text-right font-mono text-[11px] text-text-muted">
+      <span className="relative text-right font-mono text-[11px] text-text-muted light:text-text-secondary">
         {fmtDistance(level.distance)}
       </span>
     </div>

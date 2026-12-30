@@ -106,7 +106,7 @@ export const TradeCard = memo(function TradeCard({ trade: t, sizeMode }: TradeCa
             {PIP_HEIGHTS.map((h, i) => (
               <span
                 key={h}
-                className={`block w-[3px] rounded-[1px] ${i < bucket ? 'bg-text-strong' : 'bg-white/[0.14]'}`}
+                className={`block w-[3px] rounded-[1px] ${i < bucket ? 'bg-text-strong' : 'bg-overlay/[0.14]'}`}
                 style={{ height: h }}
               />
             ))}
@@ -170,7 +170,7 @@ function SweepPath({
   });
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-border-subtle bg-white/[0.025] px-2.5 pt-[9px] pb-2.5">
+    <div className="flex flex-col gap-2 rounded-lg border border-border-subtle bg-overlay/[0.025] px-2.5 pt-[9px] pb-2.5">
       <div className="flex items-baseline justify-between gap-2">
         <span className="font-mono text-[9px] tracking-[0.1em] text-text-muted">
           {tr('trade.swept', { n: t.levels })}

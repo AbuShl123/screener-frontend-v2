@@ -201,7 +201,7 @@ const LadderRow = memo(function LadderRow({
   isBid: boolean;
 }) {
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-3 px-[14px] py-0.5 hover:bg-white/[0.04]">
+    <div className="grid grid-cols-[1fr_auto] items-center gap-3 px-[14px] py-0.5 hover:bg-overlay/[0.04]">
       <div className="relative py-0.5">
         <div
           className={`absolute inset-y-0 left-0 rounded-r-[2px] ${isBid ? 'bg-bid/25' : 'bg-danger/25'}`}
