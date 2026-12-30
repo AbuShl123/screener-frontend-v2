@@ -62,11 +62,10 @@ export const SettingsModal = memo(function SettingsModal({
   return (
     <div
       onClick={onClose}
-      // The light theme's blur is only on while open: the feed repaints what is behind it.
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-scrim p-3 sm:p-8
-                  [transition:opacity_160ms_ease,visibility_160ms_ease] ${
-                    open ? 'light:backdrop-blur-[3px]' : ''
-                  }`}
+      // No `backdrop-blur` here: the feed keeps repainting the dashboard behind the modal, so the
+      // browser would re-blur the whole viewport on every update and hovers in the modal would lag.
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-scrim p-3 sm:p-8
+                 [transition:opacity_160ms_ease,visibility_160ms_ease]"
       style={{
         opacity: open ? 1 : 0,
         visibility: open ? 'visible' : 'hidden',

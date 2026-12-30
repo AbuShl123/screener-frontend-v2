@@ -31,7 +31,7 @@ interface NotificationHandleProps {
  * right edge and visible only when the panel is closed (design template "Dashboard Page
  * Template - Final"): 48×48, a depth-ladder, a lightning, a stacked-levels and a spike glyph, each with a white
  * unread badge notched into the corner. Each opens the panel on its own tab. Kept
- * mounted-but-faded (rather than unmounted) so the fade cross-dissolves with the panel slide.
+ * mounted (hidden via opacity) while the panel is open.
  *
  * Each button self-subscribes to its own unread count, so a push re-renders only that
  * button — never `DashboardPage` and the grid (plan §8a).
@@ -46,8 +46,7 @@ export const NotificationHandle = memo(function NotificationHandle({
   return (
     // 36px below the header (was `top-24` = 96px under the 60px header), via `--header-h`.
     <div
-      className={`fixed right-0 top-[calc(var(--header-h)+36px)] z-40 flex flex-col gap-2
-                  [transition:opacity_200ms_ease] ${
+      className={`fixed right-0 top-[calc(var(--header-h)+36px)] z-40 flex flex-col gap-2 ${
                     open ? 'pointer-events-none opacity-0' : 'pointer-events-auto opacity-100'
                   }`}
     >

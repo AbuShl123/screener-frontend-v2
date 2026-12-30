@@ -100,7 +100,6 @@ export const OrderbookCard = memo(function OrderbookCard({ bookKey, sizeMode }: 
     <div
       className="overflow-hidden rounded-[10px] border border-overlay/15 bg-surface
                  shadow-[var(--shadow-panel)] light:border-border
-                 transition-colors duration-[120ms] ease-[ease]
                  hover:bg-[color-mix(in_oklab,var(--color-surface),white_4%)]
                  light:hover:bg-[color-mix(in_oklab,var(--color-surface),white_45%)]
                  [content-visibility:auto]"

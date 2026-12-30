@@ -167,8 +167,7 @@ export function DashboardPage() {
           itself out by the width that leaves it (`header-*` variants in `index.css`). */}
       <div
         className="@container sticky top-0 z-10 border-b border-border bg-surface-marketing
-                   shadow-[var(--shadow-header)]
-                   [transition:padding-right_260ms_cubic-bezier(0.22,0.61,0.36,1)]"
+                   shadow-[var(--shadow-header)]"
         style={{ paddingRight: panelPushes ? PANEL_WIDTH : 0 }}
       >
         <DashboardHeader
@@ -197,10 +196,11 @@ export function DashboardPage() {
         )}
       </div>
 
-      {/* Right padding opens up for the panel; animates in step with the slide. The base
-          horizontal padding is the right gutter, so open we override to keep it beyond the panel. */}
+      {/* Right padding opens up for the panel, at once: animating it would lay out and repaint
+          every card on each frame. The base horizontal padding is the right gutter, so open we
+          override to keep it beyond the panel. */}
       <main
-        className="px-4 pt-7 pb-12 md:px-8 [transition:padding-right_260ms_cubic-bezier(0.22,0.61,0.36,1)]"
+        className="px-4 pt-7 pb-12 md:px-8"
         style={{ paddingRight: panelPushes ? `${PANEL_WIDTH + 32}px` : undefined }}
       >
         {/* Always mounted (even while empty) so the column count is measured before the
@@ -281,8 +281,8 @@ function sameOrder(a: BookKey[], b: BookKey[]): boolean {
 /**
  * Masonry column count for the element's width, kept current by a `ResizeObserver`. Measured
  * in a layout effect so the first paint already has the right count. State is set only when
- * the COUNT changes (React bails out on an equal value), so the notification panel's
- * animated padding doesn't re-render the page per frame — it just drops a column once.
+ * the COUNT changes (React bails out on an equal value), so resizing the
+ * window doesn't re-render the page per frame.
  */
 function useColumnCount(ref: RefObject<HTMLElement | null>): number {
   const [count, setCount] = useState(1);

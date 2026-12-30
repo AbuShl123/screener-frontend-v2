@@ -35,7 +35,7 @@
   --font-sans: 'IBM Plex Sans', sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
 
-  /* Left-cast card shadow for the slide-out notification rail + its collapsed handle
+  /* Left-cast card shadow for the notification rail + its collapsed handle
      (design template's `--shadow-card`). Directional so it reads against the right edge.
      Use it as `shadow-[var(--shadow-card)]`: Tailwind's `shadow-card` utility inlines the value
      at build time, so it would ignore the light theme's override. */
@@ -102,9 +102,11 @@
   --tier-4: #6d3bd4;
   --tier-fill: 34%;
 
-  --shadow-card: 0 24px 60px rgba(52, 38, 18, 0.24), 0 8px 20px rgba(52, 38, 18, 0.13);
-  --shadow-panel: 0 1px 2px rgba(52, 38, 18, 0.05), 0 4px 12px rgba(52, 38, 18, 0.07);
-  --shadow-header: 0 1px 0 rgba(62, 48, 28, 0.07), 0 6px 18px rgba(52, 38, 18, 0.06);
+  /* Kept cheap on purpose: larger, layered blurs made the light dashboard visibly less smooth.
+     Every order book card has `--shadow-panel` and repaints with the feed, so it has no blur. */
+  --shadow-card: 0 8px 24px rgba(52, 38, 18, 0.2);
+  --shadow-panel: 0 1px 0 rgba(52, 38, 18, 0.07);
+  --shadow-header: 0 2px 6px rgba(52, 38, 18, 0.07);
   --shadow-popover: 0 20px 25px -5px rgba(52, 38, 18, 0.22), 0 8px 10px -6px rgba(52, 38, 18, 0.16);
 
   --scrollbar-color: rgba(74, 58, 32, 0.2);

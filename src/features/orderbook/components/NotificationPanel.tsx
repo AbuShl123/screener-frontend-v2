@@ -35,9 +35,10 @@ interface NotificationPanelProps {
 }
 
 /**
- * The slide-out notifications rail (design template "Dashboard Page Template - Final").
- * Always mounted; slides via `transform` so it animates both directions and the list
- * isn't rebuilt on every toggle. This is conventional UI (CLAUDE.md), so plain React
+ * The collapsible notifications rail (design template "Dashboard Page Template - Final").
+ * Always mounted and moved off-screen via `transform`, so the list isn't rebuilt on every
+ * toggle. Opens and closes at once, on purpose: animating it along with the grid it pushes
+ * re-laid out every card on each frame. This is conventional UI (CLAUDE.md), so plain React
  * state is correct — the search state is not on the real-time hot path.
  *
  * Four alert types: order book (depth) notifications, large trades, active clusters and price /
@@ -139,8 +140,7 @@ export const NotificationPanel = memo(function NotificationPanel({
       // From `lg` up it takes the full height and pushes the header aside with the grid. Below, it
       // overlays the grid but starts under the header, whose controls would otherwise be covered.
       className="fixed top-[var(--header-h)] lg:top-0 right-0 bottom-0 z-50 flex flex-col border-l border-border
-                 bg-surface shadow-[var(--shadow-card)]
-                 [transition:transform_260ms_cubic-bezier(0.22,0.61,0.36,1)]"
+                 bg-surface shadow-[var(--shadow-card)]"
       style={{
         // Never wider than the viewport: on a phone-width window the panel overlays the grid.
         width: `min(${PANEL_WIDTH}px, 100vw)`,
