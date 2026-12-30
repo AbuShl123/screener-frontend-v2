@@ -31,19 +31,19 @@ export function SortMenu({ sortMode, onSortModeChange }: SortMenuProps) {
   }, [open]);
 
   return (
-    // Below `lg`: half of the header's second row (button fills it). From `lg` up: natural
+    // Below `header-lg`: half of the header's second row (button fills it). Above: natural
     // inline width; `min-w-0` + the truncating value let it give way instead of overflowing.
-    <div ref={anchorRef} className="relative min-w-0 flex-1 basis-0 lg:flex-initial lg:basis-auto">
+    <div ref={anchorRef} className="relative min-w-0 flex-1 basis-0 header-lg:flex-initial header-lg:basis-auto">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         className={`flex w-full max-w-full items-center justify-between gap-2 whitespace-nowrap rounded-lg
-                    border border-border-input px-3 lg:inline-flex lg:w-auto
+                    border border-border-input px-3 header-lg:inline-flex header-lg:w-auto
                     py-2 font-sans text-[13px] transition-colors ${
-                      open ? 'bg-white/5 text-text-strong' : 'bg-transparent text-text-secondary hover:bg-white/5 hover:text-text-strong'
+                      open ? 'bg-overlay/5 text-text-strong' : 'bg-transparent text-text-secondary hover:bg-overlay/5 hover:text-text-strong'
                     }`}
       >
-        <span className="hidden text-text-dim xl:inline">{t('sort.label')}</span>
+        <span className="hidden text-text-dim header-xl:inline">{t('sort.label')}</span>
         <span className="min-w-0 truncate text-text-strong">{t(activeLabelKey)}</span>
         <svg
           width="12"
@@ -82,7 +82,7 @@ export function SortMenu({ sortMode, onSortModeChange }: SortMenuProps) {
                     setOpen(false);
                   }}
                   className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-[11px] py-[9px]
-                              text-left font-sans text-[13px] transition-colors hover:bg-white/5 ${
+                              text-left font-sans text-[13px] transition-colors hover:bg-overlay/5 ${
                                 active ? 'bg-accent/[0.12] text-text-strong' : 'bg-transparent text-text-secondary'
                               }`}
                 >

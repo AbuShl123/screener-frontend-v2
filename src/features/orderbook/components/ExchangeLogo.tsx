@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { exchangeLogoSrc, exchangeMeta, type Exchange } from '@/features/orderbook/exchanges';
+import {
+  exchangeInkLogoSrc,
+  exchangeLogoSrc,
+  exchangeMeta,
+  type Exchange,
+} from '@/features/orderbook/exchanges';
 
 interface ExchangeLogoProps {
   id: Exchange;
@@ -15,6 +20,9 @@ interface ExchangeLogoProps {
  * else — for an exchange the frontend has no image for — the first letter of its label in a
  * box of the same size. A server logo that fails to load falls back to the letter.
  *
+ * A logo with a light-theme version renders both images and CSS shows one, so a theme switch
+ * needs no subscription here either.
+ *
  * No subscriptions: parents that render labels/logos re-render on registry changes.
  */
 export function ExchangeLogo({ id, className, alt, title }: ExchangeLogoProps) {
@@ -23,17 +31,25 @@ export function ExchangeLogo({ id, className, alt, title }: ExchangeLogoProps) {
   const label = exchangeMeta(id).label;
 
   if (src && src !== failedSrc) {
-    return (
+    const inkSrc = exchangeInkLogoSrc(id);
+    const image = (imageSrc: string, display: string) => (
       <img
-        src={src}
+        src={imageSrc}
         alt={alt ?? label}
         title={title}
         width={16}
         height={16}
         decoding="async"
-        className={`block object-contain ${className}`}
+        className={`object-contain ${display} ${className}`}
         onError={() => setFailedSrc(src)}
       />
+    );
+    if (!inkSrc) return image(src, 'block');
+    return (
+      <>
+        {image(src, 'block light:hidden')}
+        {image(inkSrc, 'hidden light:block')}
+      </>
     );
   }
 

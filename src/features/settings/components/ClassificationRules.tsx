@@ -258,7 +258,7 @@ export function ClassificationRules({ open }: { open: boolean }) {
                 title={t('rules.infoTitle')}
                 className="mb-[5px] inline-flex h-[18px] w-[18px] flex-none items-center justify-center
                            rounded-full border border-text-strong font-mono text-[12px] font-bold leading-none
-                           text-text-strong transition-colors hover:bg-white/[0.06]"
+                           text-text-strong transition-colors hover:bg-overlay/[0.06]"
               >
                 ?
               </button>
@@ -296,7 +296,7 @@ export function ClassificationRules({ open }: { open: boolean }) {
                     disabled={busy}
                     title={t('rules.editRules')}
                     className="group flex w-full items-center gap-3 border-b border-border-subtle
-                               px-[13px] py-2 text-left transition-colors last:border-b-0 hover:bg-white/[0.06]
+                               px-[13px] py-2 text-left transition-colors last:border-b-0 hover:bg-overlay/[0.06]
                                disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <WrenchIcon className="flex-none text-text-muted transition-colors group-enabled:group-hover:text-accent" />

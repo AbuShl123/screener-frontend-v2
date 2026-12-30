@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import type { ParseKeys } from 'i18next';
 import { NotificationsSettings } from './NotificationsSettings';
 import { ClassificationRules } from './ClassificationRules';
+import { AppearanceSettings } from './AppearanceSettings';
 
 /**
  * Full-screen Settings overlay (design template "Dashboard Page — Final"). A left nav
- * rail switches sections; **Notifications** and **Classification rules** are built —
- * **Appearance** is shown but inert (dimmed, `SOON` chip) per the module plans.
+ * rail switches sections: **Notifications**, **Classification rules** and **Appearance**.
  *
  * The dialog is ALWAYS mounted and toggled via opacity/visibility/pointer-events + a
  * subtle scale (matching the template), which preserves the entrance/exit transition and
@@ -19,13 +19,12 @@ type Tab = 'notifications' | 'rules' | 'appearance';
 interface NavItem {
   id: Tab;
   labelKey: ParseKeys<'settings'>;
-  disabled: boolean;
 }
 
 const NAV: NavItem[] = [
-  { id: 'notifications', labelKey: 'modal.nav.notifications', disabled: false },
-  { id: 'rules', labelKey: 'modal.nav.rules', disabled: false },
-  { id: 'appearance', labelKey: 'modal.nav.appearance', disabled: true },
+  { id: 'notifications', labelKey: 'modal.nav.notifications' },
+  { id: 'rules', labelKey: 'modal.nav.rules' },
+  { id: 'appearance', labelKey: 'modal.nav.appearance' },
 ];
 
 // `memo`: the modal stays mounted on the dashboard, whose page re-renders on every feed flush
@@ -63,9 +62,11 @@ export const SettingsModal = memo(function SettingsModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-8
-                 bg-[rgba(1,2,4,0.76)]
-                 [transition:opacity_160ms_ease,visibility_160ms_ease]"
+      // The light theme's blur is only on while open: the feed repaints what is behind it.
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-scrim p-3 sm:p-8
+                  [transition:opacity_160ms_ease,visibility_160ms_ease] ${
+                    open ? 'light:backdrop-blur-[3px]' : ''
+                  }`}
       style={{
         opacity: open ? 1 : 0,
         visibility: open ? 'visible' : 'hidden',
@@ -76,9 +77,9 @@ export const SettingsModal = memo(function SettingsModal({
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label={t('modal.title')}
-        // `settings-modal` (index.css) re-scopes the color tokens to the lighter slate palette.
+        // `settings-modal` (index.css) re-scopes the color tokens per theme (lighter slate in dark).
         className="settings-modal flex h-[min(90vh,800px)] w-full max-w-[1200px] flex-col overflow-hidden
-                   rounded-[14px] border border-white/26 bg-surface text-text shadow-[var(--shadow-card)]
+                   rounded-[14px] border border-modal-edge bg-surface text-text shadow-[var(--shadow-card)]
                    [transition:transform_180ms_cubic-bezier(0.22,0.61,0.36,1)]"
         style={{ transform: open ? 'scale(1)' : 'scale(0.985)' }}
       >
@@ -92,7 +93,7 @@ export const SettingsModal = memo(function SettingsModal({
             title={t('modal.close')}
             className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg border
                        border-border-input text-[16px] leading-none text-text-secondary transition-colors
-                       hover:bg-white/5 hover:text-text-strong"
+                       hover:bg-overlay/5 hover:text-text-strong"
           >
             ×
           </button>
@@ -112,15 +113,13 @@ export const SettingsModal = memo(function SettingsModal({
                 <button
                   key={item.id}
                   type="button"
-                  onClick={item.disabled ? undefined : () => setTab(item.id)}
+                  onClick={() => setTab(item.id)}
                   className={`flex shrink-0 items-center justify-between gap-2 rounded-lg px-3
                               py-[11px] text-left text-[14px] whitespace-nowrap transition-colors
                               md:w-full md:shrink md:whitespace-normal ${
-                                item.disabled
-                                  ? 'cursor-default text-text-dim'
-                                  : active
-                                    ? 'bg-accent/20 text-text'
-                                    : 'text-text-secondary hover:bg-white/[0.04] hover:text-text'
+                                active
+                                  ? 'bg-accent/20 text-text light:bg-accent/13'
+                                  : 'text-text-secondary hover:bg-overlay/[0.04] hover:text-text'
                               }`}
                 >
                   <span className="flex items-center gap-2.5">
@@ -131,11 +130,6 @@ export const SettingsModal = memo(function SettingsModal({
                     />
                     {t(item.labelKey)}
                   </span>
-                  {item.disabled && (
-                    <span className="rounded border border-border-input px-1 py-px font-mono text-[10px] tracking-[0.12em] text-text-dim">
-                      {t('modal.soon')}
-                    </span>
-                  )}
                 </button>
               );
             })}
@@ -145,6 +139,7 @@ export const SettingsModal = memo(function SettingsModal({
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-9 scrollbar-slim sm:px-8 sm:pt-7">
             {tab === 'notifications' && <NotificationsSettings open={open} />}
             {tab === 'rules' && <ClassificationRules open={open} />}
+            {tab === 'appearance' && <AppearanceSettings />}
           </div>
         </div>
       </div>

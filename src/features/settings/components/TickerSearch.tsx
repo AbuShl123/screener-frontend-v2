@@ -105,7 +105,7 @@ export function TickerSearch({
         <div
           ref={resultsRef}
           className="absolute inset-x-0 top-[calc(100%+5px)] z-5 max-h-[300px] overflow-y-auto
-                      rounded-[10px] border border-border-input bg-popover shadow-xl shadow-black/60
+                      rounded-[10px] border border-border-input bg-popover shadow-[var(--shadow-popover)]
                       scrollbar-slim"
         >
           {heading && (

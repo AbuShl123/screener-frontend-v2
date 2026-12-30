@@ -43,20 +43,20 @@ export function ExchangeFilterMenu() {
         : t('exchangeFilter.count', { n: visible.length, total: ids.length });
 
   return (
-    // Same responsive sizing as `SortMenu`'s trigger (half of row 2 below `lg`, inline above).
-    <div ref={anchorRef} className="relative min-w-0 flex-1 basis-0 lg:flex-initial lg:basis-auto">
+    // Same responsive sizing as `SortMenu`'s trigger (half of row 2 below `header-lg`, inline above).
+    <div ref={anchorRef} className="relative min-w-0 flex-1 basis-0 header-lg:flex-initial header-lg:basis-auto">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
         className={`flex w-full max-w-full items-center justify-between gap-2 whitespace-nowrap rounded-lg
-                    border border-border-input px-3 lg:inline-flex lg:w-auto
+                    border border-border-input px-3 header-lg:inline-flex header-lg:w-auto
                     py-2 font-sans text-[13px] transition-colors ${
-                      open ? 'bg-white/5 text-text-strong' : 'bg-transparent text-text-secondary hover:bg-white/5 hover:text-text-strong'
+                      open ? 'bg-overlay/5 text-text-strong' : 'bg-transparent text-text-secondary hover:bg-overlay/5 hover:text-text-strong'
                     }`}
       >
-        <span className="hidden text-text-dim xl:inline">{t('exchangeFilter.label')}</span>
+        <span className="hidden text-text-dim header-xl:inline">{t('exchangeFilter.label')}</span>
         <span className="min-w-0 truncate text-text-strong">{summary}</span>
         <svg
           width="12"
@@ -100,7 +100,7 @@ export function ExchangeFilterMenu() {
                   onClick={locked ? undefined : () => toggle(exchange)}
                   className={`flex w-full items-center gap-2.5 rounded-lg px-[11px] py-[9px] text-left
                               font-sans text-[13px] transition-colors ${
-                                locked ? 'cursor-not-allowed' : 'hover:bg-white/5'
+                                locked ? 'cursor-not-allowed' : 'hover:bg-overlay/5'
                               } ${checked ? 'bg-accent/[0.12] text-text-strong' : 'bg-transparent text-text-secondary'}`}
                 >
                   <ExchangeLogo id={exchange} alt="" className="size-3.5 flex-none" />
@@ -109,7 +109,7 @@ export function ExchangeFilterMenu() {
                     className={`inline-flex h-[14px] w-[14px] flex-none items-center justify-center rounded-[3px]
                                 border text-[10px] leading-none ${
                                   checked
-                                    ? `border-accent bg-accent text-bg ${locked ? 'opacity-50' : ''}`
+                                    ? `border-accent bg-accent text-accent-ink ${locked ? 'opacity-50' : ''}`
                                     : 'border-border-input bg-transparent'
                                 }`}
                   >
@@ -126,7 +126,7 @@ export function ExchangeFilterMenu() {
                   type="button"
                   onClick={showAll}
                   className="w-full rounded-lg px-[11px] py-[7px] text-left font-sans text-[12px]
-                             text-accent transition-colors hover:bg-white/5"
+                             text-accent transition-colors hover:bg-overlay/5"
                 >
                   {t('exchangeFilter.showAll')}
                 </button>

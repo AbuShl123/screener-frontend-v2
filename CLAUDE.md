@@ -128,7 +128,18 @@ Tailwind CSS **v4** (via the `@tailwindcss/vite` plugin), configured entirely in
 block of CSS custom properties. **Use the semantic token classes, not raw hex/Tailwind palette
 colors** — e.g. `bg-surface`, `text-text-secondary`, `border-border-subtle`, `text-accent`,
 `text-bid`, `text-danger`. Fonts are `font-sans` (IBM Plex Sans) and `font-mono` (IBM Plex Mono);
-the order book / numeric data uses mono. It's a dark theme; there is no light mode.
+the order book / numeric data uses mono. The app is dark; **only the dashboard also has a light
+(warm beige) theme**, picked in Settings → Appearance. `[data-theme='light']` in `index.css` re-values
+the same tokens, and `useDashboardTheme()` (`settings/themeStore.ts`, called by `DashboardPage`) sets
+that attribute on `<html>` only while the dashboard is mounted, because its menus are portaled to
+`<body>`. So in anything the dashboard renders:
+- no raw colors: hover/inset tints are `bg-overlay/5` (never `bg-white/5`), text on the accent is
+  `text-accent-ink`, tier colors are the `--tier-*` variables behind `TIER_COLORS`;
+- theme shadows are written `shadow-[var(--shadow-card)]`: the `shadow-card` utility inlines its
+  value at build time and ignores the light override;
+- a new token needs a light value too, and one set in `.settings-modal` needs one in its light block;
+- `light:` is the variant for the rare difference a token can't express.
+
 The Settings modal re-scopes the same tokens to a lighter slate palette (`.settings-modal` in
 `index.css`), so its components keep using the plain token classes, with `bg-raised` for cards and
 `bg-popover` for floating menus. Styling is
@@ -228,7 +239,7 @@ spinner) merged with live API data once it resolves.
 | Order book (real-time) | Store outside React, written by the WebSocket client | Zustand |
 | Notifications + trade alerts (real-time) | Stores outside React, written by the flush pipeline (not the socket directly) | Zustand |
 | Exchange registry | Store outside React, filled from `GET /api/exchanges` (TanStack Query), its localStorage cache and a bundled seed | Zustand |
-| Client preferences (exchange filter, notification settings) | Stores outside React, hydrated from and persisted to localStorage; no backend | Zustand |
+| Client preferences (exchange filter, notification settings, dashboard theme) | Stores outside React, hydrated from and persisted to localStorage; no backend | Zustand |
 | REST / server state (rules, billing, auth profile) | TanStack Query cache | `@tanstack/react-query` |
 | Forms | Local + schema-validated | React Hook Form + Zod (Zod schemas double as the runtime validator and the TS type source) |
 
@@ -358,11 +369,19 @@ components or pages.
 - **`notifications/useUnreadCounts.ts`** — `useDepthUnread()` / `useTradeUnread()`, the visible
   unread counts shared by the handle badges and the tab chips.
 - **Notification panel tabs:** `NotificationPanel` has four tabs, order book (depth), large
-  trades, active clusters (`ClusterList` → `ClusterCard`) and price/volume spikes (`SpikeCard`); `DashboardPage` owns the active tab next to `notifOpen`, because each of the four
-  collapsed handles (`NotificationHandle`: depth ladder, lightning, stack, spike line) opens the panel on its own
-  tab. While the panel is open on a tab, that stream's store is told it's being viewed
-  (`setViewing`) and counts nothing as unread, so only an inactive tab shows a chip (hidden at
-  0); the shared search and "Clear all" act on the active tab. `TradeCard` (memoized — alerts never change) renders a
+  trades, active clusters (`ClusterList` → `ClusterCard`) and price/volume spikes (`SpikeCard`),
+  in one pane or split over two stacked ones. `DashboardPage` owns the `PaneLayout` (pure logic in
+  `notifications/paneLayout.ts`; not persisted) next to `notifOpen`, because each of the four
+  collapsed handles (`NotificationHandle`: depth ladder, lightning, stack, spike line) opens the
+  panel on its own tab. `NotificationPanes` owns the interaction: dragging a tab down opens the
+  second pane (pointer events, **not** HTML5 drag and drop, so touch works), a divider
+  resizes, a tab's context menu moves it without dragging, and emptying a pane closes it.
+  `PaneTabBar` names every tab up to three per pane; with more, only the active one, the rest are
+  icons. A stream whose list is on screen in either pane tells its store it's being viewed
+  (`setViewing`) and counts nothing as unread, so only other tabs show the corner badge (hidden at
+  0). The search is shared by both panes; each pane has its own "Clear all" for its active tab,
+  disabled on clusters (live state). The lists (`AlertLists.tsx`) are memoized and subscribe to
+  their own stores, so dragging or resizing re-renders no cards. `TradeCard` (memoized — alerts never change) renders a
   trade: headline size following the QTY/$ toggle, a 4-pip `notional / threshold` meter, the
   taker-side badge and, for sweeps (`levels > 1`), the first → last price path with its impact.
 - **`tiers.ts`** — the tier→color scale (indexed by tier, index 0 an unused placeholder) shared by
@@ -372,12 +391,16 @@ components or pages.
   `NotificationPanel`, `NotificationHandle`, `NotificationCard`, `TradeCard`, `ExchangeLogo`) are conventional
   React reading from the stores via selectors — see `DashboardPage.tsx` for how the page composes
   them.
-- **Header layout:** `--header-h` on `DashboardPage`'s root is the single source of the header's
-  height (60px, one row, from `lg` = 1024px up; 104px below `lg`, where Sort + Exchanges wrap to a
-  second row). The notifications panel, its handle and the reconnect notice are positioned from it
-  — use the variable, never a hardcoded `60px`. The header never scrolls horizontally; below `sm`
-  secondary info (ticker count) is hidden. `lg` matches `WIDE_QUERY`, where the panel switches
-  from pushing the grid to overlaying it.
+- **Header layout:** from `lg` (1024px, `WIDE_QUERY`) up, the open notifications panel is full
+  height and pushes the header as well as the grid; below `lg` it overlays the grid, starting under
+  the header. So the header is laid out by its **own** width, not the viewport's: `DashboardPage`
+  wraps it in a sticky `@container`, and everything in it (`DashboardHeader`, `SortMenu`,
+  `ExchangeFilterMenu`) uses the `header-sm/md/lg/xl:` variants from `index.css`, never plain
+  `sm:`/`lg:`. It is 60px and one row from `header-lg` up, else 104px with Sort + Exchanges on a
+  second row (which also happens on `lg` viewports too narrow for header + panel). `--header-h` on
+  the page root is the **unpushed** header's height, for the overlaying panel and the handle; the
+  header re-sets it for itself, and the reconnect notice hangs off the wrapper. The header never
+  scrolls horizontally; below `header-sm` secondary info (ticker count) is hidden.
 - **Header dropdowns** (`SortMenu`, `ExchangeFilterMenu`) render their menu + outside-click
   catcher in a **portal on `<body>`** at `z-[60]` (above the panel `z-50` and handle `z-40`, below
   the Settings modal `z-[100]`), positioned by `components/useAnchoredMenu.ts` (fixed, under the
@@ -418,7 +441,7 @@ Flow/UX rationale and the negative-path table (cancelled payment, lost tab, retr
 
 ### Settings feature module (`src/features/settings/`)
 
-Two independent concerns share this module, surfaced in two places with the same components:
+Three independent concerns share this module. The first two are surfaced in two places with the same components:
 `SettingsModal` (opened from the dashboard header; below `md` its nav rail becomes a tab strip
 above the content) and the routed `pages/SettingsPage.tsx` (`/account/settings`, inside
 `AccountLayout`, which remaps a few color tokens for its card depth):
@@ -456,6 +479,9 @@ above the content) and the routed `pages/SettingsPage.tsx` (`/account/settings`,
   specifically so `feedClient.ts` can read it synchronously via `getState()` on the flush hot path
   to filter which notifications get raised — same outside-React shape as `session.ts` and
   `orderbookStore.ts`.
+- **Appearance** (`AppearanceSettings.tsx`, `themeStore.ts`) — the dark/light theme picker, in the
+  modal only (the theme covers just the dashboard; see Styling). Client-side, persisted through
+  `storage.ts`, dark by default.
 
 Both pickers draw on `GET /api/tickers` (`schemas.ts`), whose `EXCHANGE_MARKET` venues are split by
 `parseVenue()`. The muted-tickers pool (`tickerPool.ts`) is de-duplicated by `(symbol, market)`,

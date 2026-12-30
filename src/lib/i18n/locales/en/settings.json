@@ -6,7 +6,6 @@
   "modal": {
     "title": "Settings",
     "close": "Close",
-    "soon": "SOON",
     "nav": {
       "notifications": "Notifications",
       "rules": "Classification rules",
@@ -71,6 +70,13 @@
         "muted": "muted · click to unmute"
       }
     }
+  },
+  "appearance": {
+    "heading": "Theme",
+    "desc": "Choose how Screener looks.",
+    "dark": "Dark",
+    "light": "Light",
+    "selected": "SELECTED"
   },
   "rules": {
     "heading": "Per-ticker thresholds",

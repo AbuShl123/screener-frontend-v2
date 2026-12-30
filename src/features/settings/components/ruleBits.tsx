@@ -182,10 +182,10 @@ export function DropdownOption({
       disabled={disabled}
       onClick={onPick}
       className={`flex w-full items-center gap-[9px] rounded-md px-[9px] py-2 text-left text-[14px]
-                  outline-none focus-visible:bg-white/[0.09] ${
+                  outline-none focus-visible:bg-overlay/[0.09] ${
                     disabled
                       ? 'cursor-default text-text-muted'
-                      : 'cursor-pointer text-text-strong hover:bg-white/[0.09]'
+                      : 'cursor-pointer text-text-strong hover:bg-overlay/[0.09]'
                   } ${selected ? 'bg-accent/[0.12]' : ''}`}
     >
       {children}

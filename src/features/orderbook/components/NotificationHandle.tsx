@@ -137,7 +137,7 @@ function HandleButton({
       title={title}
       aria-label={ariaLabel}
       className="relative flex h-12 w-12 items-center justify-center rounded-l-[10px] border border-r-0
-                 border-border bg-accent text-bg shadow-card [transition:filter_150ms_ease]
+                 border-border bg-accent text-accent-ink shadow-[var(--shadow-card)] [transition:filter_150ms_ease]
                  hover:brightness-110"
     >
       {icon}
@@ -145,7 +145,7 @@ function HandleButton({
         <span
           className="absolute right-1 top-1 inline-flex h-[19px] min-w-[19px] items-center
                      justify-center rounded-full border-2 border-accent bg-white px-1
-                     font-mono text-[12px] font-semibold leading-none text-bg"
+                     font-mono text-[12px] font-semibold leading-none text-bg light:text-text"
         >
           {unread > 99 ? '99+' : unread}
         </span>

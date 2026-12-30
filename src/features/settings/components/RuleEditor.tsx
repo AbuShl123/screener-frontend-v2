@@ -235,7 +235,7 @@ export function RuleEditor({
           aria-label={t('rules.editor.close')}
           className="inline-flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-lg border
                      border-border-input text-[14px] leading-none text-text-secondary transition-colors
-                     hover:bg-white/5 hover:text-text-strong disabled:cursor-not-allowed disabled:opacity-50"
+                     hover:bg-overlay/5 hover:text-text-strong disabled:cursor-not-allowed disabled:opacity-50"
         >
           ×
         </button>
@@ -347,7 +347,7 @@ export function RuleEditor({
             <button
               type="button"
               onClick={onKeepEditing}
-              className={`${SECONDARY_BUTTON} border-border-input text-text-secondary hover:bg-white/5`}
+              className={`${SECONDARY_BUTTON} border-border-input text-text-secondary hover:bg-overlay/5`}
             >
               {t('rules.editor.keepEditing')}
             </button>
@@ -376,7 +376,7 @@ export function RuleEditor({
               type="button"
               onClick={() => onSave(draft, targets)}
               disabled={busy || !canSave}
-              className="cursor-pointer rounded-lg bg-accent px-[18px] py-[9px] text-[14px] font-medium text-bg
+              className="cursor-pointer rounded-lg bg-accent px-[18px] py-[9px] text-[14px] font-medium text-accent-ink
                          transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving
